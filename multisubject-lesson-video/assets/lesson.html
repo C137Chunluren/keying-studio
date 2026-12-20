@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课影工坊 · 课堂练习</title>
+<style>
+:root{color-scheme:light;--paper:#f8f5ed;--navy:#142f42;--green:#08665e;--stroke:#c4d0cb;--gold:#f4c56a}
+*{box-sizing:border-box}body{margin:0;color:var(--navy);background:var(--paper);font:16px/1.7 'Microsoft YaHei UI','PingFang SC',sans-serif}
+main{width:min(1040px,92%);margin:auto}header,footer,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:17px 0;border-bottom:1px solid var(--stroke)}header strong{display:flex;align-items:center;gap:12px;font-size:17px;letter-spacing:2px}
+header strong:before{content:'';display:block;width:25px;height:25px;background:linear-gradient(90deg,var(--navy) 44%,transparent 44% 57%,#cc582d 57%);border-radius:2px;transform:skew(-12deg)}
+small,footer{font-size:13px;color:#4f676c}section{display:grid;grid-template-columns:min(44%,44vh) 1fr;gap:clamp(24px,6vw,78px);align-items:center;margin:clamp(16px,3vh,34px) auto}
+.stage{background:#11283b;color:white;overflow:hidden;border-radius:12px;box-shadow:0 10px 23px #16394e18}
+video{width:100%;aspect-ratio:9/16;display:block;object-fit:contain}figure{margin:0}figcaption{display:flex;align-items:center;gap:15px;padding:8px 15px;font:13px/1.7 Consolas,monospace}
+progress{width:auto;flex:1;height:6px;border:0;accent-color:var(--gold)}progress::-webkit-progress-bar{background:#415567}progress::-webkit-progress-value{background:var(--gold)}
+p{margin:10px 0 21px}h1{font:700 clamp(25px,3.2vw,40px)/1.32 'STZhongsong','Microsoft YaHei',serif;margin:9px 0 18px}#label{font-size:14px;color:var(--green);font-weight:700;letter-spacing:2px}
+button{cursor:pointer;color:var(--navy);border:1px solid var(--stroke);border-radius:8px;padding:11px 18px;background:transparent;font:inherit;font-weight:600;transition:.15s}button:focus-visible,textarea:focus-visible{outline:3px solid #b7691f;outline-offset:3px}
+button:hover{background:#e4eae3}button:disabled{cursor:default}button.ok,button.main{color:white;background:var(--green);border-color:var(--green)}button.main:hover{background:#064a42}button.retry{border-color:#bc582c;background:#f9e4d8;color:#79331b}
+#choices{display:grid;gap:10px}#choices button{text-align:left;background-color:#fffdf7}#choices .ok{background:#13675e}#choices .retry{background:#f9e4d8}
+#note:not(:empty){margin:20px 0;padding-left:14px;border-left:4px solid var(--gold)}#buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+footer{border-top:1px solid var(--stroke);padding:13px 0;flex-wrap:wrap}footer button{font-size:13px;border:0;padding:3px 0;text-decoration:underline;text-underline-offset:4px}
+textarea{font:inherit;color:inherit;background:white;border:1px solid var(--stroke);border-radius:8px;padding:8px;width:100%;resize:vertical}
+[hidden]{display:none!important}
+@media(max-width:720px){header{padding:9px 0}header strong{font-size:14px}header small{font-size:12px}section{display:block;margin:12px 0 18px}.stage{width:min(65%,25vh);margin:0 auto 18px}figcaption{font-size:11px;gap:8px;padding:3px 7px}h1{font-size:23px;margin:5px 0}p{margin:5px 0 12px;font-size:15px}button{padding:8px 14px;font-size:15px}#choices{gap:6px}#note:not(:empty){margin:11px 0}#buttons{margin-top:10px}}
+</style></head><body>
+<main>
+<header><strong>课影工坊</strong><small id="subject"></small></header>
+<section>
+<figure class="stage">
+<video playsinline preload="auto" id="video" aria-label="带有画面文字的微课"></video>
+<figcaption><span id="time">00:00</span><progress id="prog" value="0" max="32" aria-label="播放进度"></progress><span>00:32</span></figcaption>
+</figure>
+<article>
+<div id="label"></div><h1 id="title"></h1>
+<p id="prompt"></p>
+<div id="choices"></div><div id="note" role="status"></div>
+<textarea id="write" aria-label="独立解释" placeholder="写下自己的解释，或直接说给同桌听。" maxlength="400" rows="3" hidden></textarea>
+<div id="buttons"></div>
+</article></section>
+<footer><span>本地自测 · 只记录本次作答，刷新后清空</span><div class="controls"><button id="sound">关闭声音</button><button id="reset">重新开始</button></div></footer>
+</main>
+<script>
+const lesson=__LESSON_DATA__;
+const $=id=>document.getElementById(id),video=$('video'),steps=lesson.steps
+video.src=lesson.movie
+document.title=lesson.name+' · 课影工坊'
+$('subject').textContent=lesson.subject+'    /    课堂练习'
+let k=0,phase='idle',actions=[],since=0,original=null
+function btn(label,fn,box='buttons',cls=''){
+ const b=document.createElement('button')
+ b.type='button';b.className=cls;b.textContent=label;b.onclick=fn;$(box).append(b);return b
+}
+function view(state,label,title,prompt=''){
+ phase=state
+ $('label').textContent=label;$('title').textContent=title;$('prompt').textContent=prompt
+ $('choices').replaceChildren();$('buttons').replaceChildren();$('note').textContent='';$('write').hidden=true
+}
+function start(){
+ video.pause();video.currentTime=0;k=0;actions=[];original=null;$('write').value=''
+ view('idle','边看边想   /   两次停顿',lesson.name,lesson.goal)
+ btn('开始微课',play,'buttons','main')
+}
+function play(){
+ if(!original)original=new Date().toISOString()
+ view('watch',k<steps.length?'观察   /   0'+(k+1):'回看答案',lesson.name,lesson.watch[k])
+ btn('暂停',hold,'buttons','main')
+ video.play().catch(e=>{if(phase==='watch'){hold();$('note').textContent='播放失败。请用新版浏览器打开，并把 MP4 和练习页保存在同一目录。'}})
+}
+function hold(){
+ video.pause();view('hold','已暂停',lesson.name,lesson.watch[k])
+ btn('继续播放',play,'buttons','main')
+}
+function ask(){
+ video.pause()
+ const q=steps[k];view('ask','停下来想一想    /    '+(k+1)+'  ⁄  '+steps.length,q.title,q.ask)
+ since=performance.now()
+ q.opts.forEach((item,i)=>{
+  const b=btn(String.fromCharCode(65+i)+'　'+item[0],()=>{
+   const correct=i===q.key
+   actions.push({题目:k+1,问题:q.title,选择:item[0],正确:correct,本次思考秒数:+((performance.now()-since)/1000).toFixed(1)})
+   since=performance.now()
+   b.className=correct?'ok':'retry';b.disabled=true;$('note').textContent=item[1]
+   if(correct){
+    Array.from($('choices').children).forEach(x=>x.disabled=true)
+    $('buttons').replaceChildren()
+    btn('看画面验证',()=>{k++;play()},'buttons','main')
+   }
+  },'choices')
+ })
+ btn('再看一遍',()=>{video.currentTime=q.back;play()})
+}
+function finish(){
+ const first=steps.map((_,i)=>actions.find(a=>a.题目===i+1)?.正确).filter(Boolean).length
+ view('finish','首次答对 '+first+' / '+steps.length+'   ·   自测记录',lesson.transfer,lesson.probe)
+ $('write').hidden=false
+ btn('对照要点',()=>{$('note').textContent=lesson.rubric})
+ btn('导出本次自测',()=>{
+  const data={微课:lesson.name,任务:lesson.card,类型:'单次本机自测，不代表班级效果',开始时间:original,导出时间:new Date().toISOString(),首次答对:first,题数:steps.length,作答:actions,独立解释题:lesson.transfer,自填解释:$('write').value,判定:'仅选择题自动核对，独立解释尚需人工判断'}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='自测记录-'+lesson.name+'-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ },'buttons','main')
+}
+function tick(){
+ const t=video.currentTime
+ $('prog').value=t;$('time').textContent='00:'+String(Math.floor(t)).padStart(2,'0')
+ if(phase==='watch'&&k<steps.length&&t>=steps[k].t){if(t>steps[k].t+.25)video.currentTime=steps[k].t;ask()}
+}
+video.ontimeupdate=tick
+video.onended=()=>{if(k===steps.length)finish()}
+video.onerror=()=>{$('note').textContent='找不到可播放的视频。请确认同目录下有 '+lesson.movie}
+$('sound').onclick=()=>{video.muted=!video.muted;$('sound').textContent=video.muted?'开启声音':'关闭声音'}
+$('reset').onclick=()=>{if(!actions.length||confirm('清空本次作答并重新开始？'))start()}
+start()
+</script></body></html>

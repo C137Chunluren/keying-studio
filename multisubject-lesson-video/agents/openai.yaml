@@ -1,0 +1,4 @@
+interface:
+  display_name: "课影工坊 · 教学视频与理科互动"
+  short_description: "看样片、查设备，把知识点或题图做成微课、理科互动与可编辑课件"
+  default_prompt: "请用 $multisubject-lesson-video 打开课影工坊，给我样片馆链接，看看我适合拍短片还是做理科互动。选好后给我一句可选示例，也可以直接按知识点或教材设计。我没想好时，请推荐三个课题。"

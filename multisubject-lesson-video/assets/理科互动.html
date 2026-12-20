@@ -1,0 +1,171 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>理科互动 · 课影工坊</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182f32;background:#f6f4ee;font:16px/1.55 'Microsoft YaHei','PingFang SC',sans-serif;--red:#ba4527;--teal:#114b48;--line:#d8dcd4}button,a,input,label{font:inherit;accent-color:var(--red)}button,a,.up{cursor:pointer;text-decoration:none;color:inherit}button,.btn,.up{border-radius:8px;padding:.52em .96em;border:1px solid var(--line);background:white;font-weight:550;font-size:14px;white-space:nowrap}button:hover,.btn:hover,.up:hover{border-color:#b9482e;color:#ad3e26}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #d67c3c;outline-offset:3px}button.on,.solid{background:var(--teal);border-color:var(--teal);color:white}button.solid:hover{color:#ffd7ad}header{border-bottom:1px solid var(--line);background:#fcfbf7}.wrap{width:min(1390px,94%);margin:auto}.bar,.row,.controls,.tabs,header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header .wrap{min-height:74px;padding:12px 0}.brand{font:700 23px SimSun,serif;display:flex;gap:10px;align-items:center;letter-spacing:1px}.mark{display:inline-grid;place-items:center;width:33px;height:33px;background:#bd472c;color:#fff9e8;border-radius:9px;font-size:16px}.minor{font-size:13px;color:#617570}.bar{justify-content:space-between;padding:22px 0 18px}.tabs{gap:4px;background:#e5e9e1;border-radius:10px;padding:4px}.tabs button{border:0;background:transparent;padding:8px 15px}.tabs button.on{background:white;box-shadow:0 2px 5px #273f381a;color:#174741}.tag{color:#a24024;letter-spacing:2px;font-size:13px;font-weight:bold}h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.35vw,35px);line-height:1.36;letter-spacing:.5px;margin-top:3px}h2{font-size:18px}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,28%);gap:18px;align-items:start}.paper{border:1px solid var(--line);border-radius:18px;background:#fffefa;overflow:hidden}.board{position:relative;background:#10292f;color:#f9fcf7}.board svg{display:block;width:100%;max-height:51vh;min-height:255px;touch-action:none;user-select:none}.board text{font-family:'Microsoft YaHei',sans-serif}.board .f{font-family:Georgia,'Times New Roman',serif;font-style:italic}.board .hint{position:absolute;top:15px;left:20px;font-size:14px;letter-spacing:.6px;color:#c3deda;pointer-events:none}.controls{justify-content:space-between;margin:0 0 12px}.controls strong,.num,.big{font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:22px;cursor:pointer;margin:3px 0;display:block}.pad{padding:18px 22px}.pad+.pad{border-top:1px solid var(--line)}.num{color:var(--red);font:bold 19px Georgia,serif}.readouts{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #355057;padding:12px 20px;background:#152e33}.readouts>div+div{border-left:1px solid #42595b;padding-left:18px}.big{font-size:clamp(20px,1.9vw,27px);color:#f8c264;line-height:1.4}.readouts small{color:#afccc9;display:block;font-size:13px}.readouts>div+div .big{color:#93e1d7}.scale{display:flex;justify-content:space-between;font-size:12px;color:#627471}.presets{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}.presets button{padding:5px 14px}.parameter{display:block;margin:16px 0 0}.parameter span{display:flex;justify-content:space-between;align-items:center;font-size:14px}.parameter b{color:#a13e21}.paper h2{display:flex;gap:10px;align-items:center}.question{border-left:3px solid var(--red);padding-left:12px;margin:12px 0;line-height:1.65}#explain{margin:12px 0 0;padding:12px 14px;border-radius:8px;background:#eff4eb;font-size:15px;white-space:pre-line}.formula{font:18px/1.65 Cambria,Georgia,serif;color:#104a45;overflow-wrap:anywhere;white-space:pre-line}details summary{cursor:pointer;font-weight:bold;margin-bottom:8px}#source{display:flex;gap:16px;align-items:center;padding:12px;background:white;margin-bottom:14px;border-radius:14px;flex-wrap:wrap}#source img{max-height:54vh;max-width:100%;object-fit:contain;display:block;transform-origin:center}#source figure{margin:0;overflow:hidden;width:60%;display:flex;justify-content:center;align-items:center}#source>div{flex:1;min-width:230px}#source button{margin:5px 0}#source main{display:block}.push{margin-left:auto}footer{margin:18px 0 28px;font-size:14px;color:#445b5b}.note{margin-top:10px}.up{position:relative}.up input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}#plot{display:block;width:100%;margin-top:6px}#msg{color:#99432c}#custom{padding:14px;background:#fff;border-radius:12px;margin-top:12px}textarea{font:inherit;width:100%;border:1px solid var(--line);padding:10px;height:96px;resize:vertical}svg .drag{cursor:grab}svg .drag:active{cursor:grabbing}[hidden]{display:none!important}
+@media(max-width:1000px){.pad{padding:14px}.tabs button{padding:7px 10px}.board svg{min-height:230px}.presets button{padding:5px 9px}}
+@media(max-width:800px){main{display:block}.side{margin-top:14px}header .wrap{gap:7px}.brand{font-size:20px}.bar{padding:16px 0;gap:14px}.board svg{min-height:0;max-height:none}.board .hint{position:static;padding:10px 14px 0;font-size:12px}.readouts{padding:10px 14px}.controls{gap:6px}.wrap{width:94%}.push{margin-left:0}.tabs{width:100%;justify-content:space-between;gap:0}.tabs button{font-size:13px;flex:1;padding:8px 4px}.minor{font-size:13px}#source figure{width:100%}.bar h1{font-size:24px}header .wrap .minor{margin-left:auto}.brand .mark{width:27px;height:27px}header .wrap .row{width:100%}header button,.up{font-size:13px;padding:7px 10px}.controls strong{font-size:15px}.readouts .big{font-size:19px}}
+@media print{header,.tabs,.controls button,.presets,footer{display:none}.board{print-color-adjust:exact;-webkit-print-color-adjust:exact}main{display:block}}
+@media(min-width:801px) and (max-height:920px){header .wrap{min-height:58px;padding:8px 0}.bar{padding:12px 0}.bar h1{font-size:26px}.board svg{max-height:calc(100vh - 415px);min-height:255px}.pad{padding:13px 18px}.controls{margin-bottom:4px}.presets{margin-top:5px}.parameter{margin-top:9px}.readouts{padding:8px 18px}.board .hint{font-size:12px;top:9px}.board .big{font-size:22px}.presets button{padding:4px 12px}}
+.board text{paint-order:stroke;stroke:#10292f;stroke-width:3px;stroke-linejoin:round}</style></head><body>
+<header><div class="wrap"><a class="brand" id="brand" href="./课影工坊.html"><span class="mark">▶</span>课影工坊</a><span class="minor">　/　理科互动</span><div class="row push"><label class="up">＋ 对照原图<input type="file" id="file" accept="image/jpeg,image/png,image/webp" aria-label="选择一张原图进行本地对照"></label><button id="ask">换一道题</button><button id="save" class="solid">保存互动页 ↓</button></div></div></header>
+<div class="wrap"><div class="bar"><div><div class="tag" id="tag"></div><h1 id="topic"></h1></div><div class="tabs" role="group" aria-label="选择实验"><button data-model="slot">斜槽机构</button><button data-model="slope">割线与切线</button><button data-model="wave">波的叠加</button></div></div>
+<div id="source" hidden><figure><img alt="老师选择的题图" id="original"></figure><div><h2>把模型和原图对一对</h2><p id="check" class="note"></p><button id="rotate">顺时针旋转 90°</button> <button id="remove">收起原图</button><p class="minor">图片只用于本页比照，不会自动识题或上传，保存的互动页也不含原图。生成新模型请点“换一道题”。</p></div></div>
+<div id="custom" hidden><h2>让 AI 按你的题图制作</h2><p>将题图和下面这段话一起发给已安装课影工坊的 AI。可以只发一道题，或指出教材页码。请先遮住姓名、学号等无关信息。</p><textarea id="prompt" aria-label="给 AI 的提示词"></textarea><div class="row"><button class="solid" id="copy">复制到对话</button><button id="close">收起</button><span id="msg" role="status"></span></div></div>
+<main><section class="paper"><div class="board"><div class="hint" id="hint"></div>
+<svg id="scene" viewBox="0 0 840 422" aria-label="可拖动的实验图形" role="img"></svg>
+<div class="readouts"><div><small id="l1"></small><div id="v1" class="big"></div></div><div><small id="l2"></small><div id="v2" class="big"></div></div></div></div>
+<div class="pad"><div class="controls"><div class="row"><strong id="sliderName"></strong><output for="slider" id="mainValue" class="num"></output></div><div class="row"><button class="solid" id="play">▶ 播放</button><button id="reset">复位</button></div></div><input id="slider" type="range" min="0" max="360" step="0.1" value="22" aria-labelledby="sliderName"><div id="ticks" class="scale"></div><div id="stops" class="presets"></div></div></section>
+<aside class="side paper"><div class="pad"><h2>先猜，再动手</h2><p class="question" id="q"></p><button id="reveal" aria-expanded="false">揭晓原因 ＋</button><div id="explain" hidden></div></div>
+<div class="pad"><h2>改变条件</h2><div id="params"></div><p class="minor note" id="assume"></p></div>
+<div class="pad"><h2 id="trace"></h2><svg viewBox="0 0 320 100" role="img" aria-labelledby="trace" id="plot"></svg>
+<details><summary>展开推导与约定</summary><div class="formula" id="formula"></div><p class="minor note" id="notes"></p></details></div></aside></main>
+<footer>拖动滑块可以逐步观察，也可用键盘方向键微调。课堂讨论时，先让学生说出判断，再改变一个条件验证。<span id="status" role="status"></span></footer></div>
+<script id="config" type="application/json">{"model":"slot","value":22,"params":[60,1,1]}</script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s), config=JSON.parse($('config').textContent),D=Math.PI/180,
+ fmt=(x,n=3)=>Math.abs(x)<.5/10**n?(0).toFixed(n):x.toFixed(n).replace('-','−'),
+ bound=(v,a,b)=>Math.min(b,Math.max(a,v)), eq=(a,b)=>Math.abs(a-b)<1e-7,
+ palette=['#94e3d8','#ffc66a','#f2a090'], [mint,gold,pink]=palette,
+ line=(x,y,X,Y,c='#779996',w=2,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+dash+'"/>',
+ circle=(x,y,r,c,st='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+st+'" stroke-width="'+w+'"/>',
+ label=(x,y,t,c='#eef7ed',size=21,anchor='middle',cl='')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'" text-anchor="'+anchor+'" class="'+cl+'">'+t+'</text>',
+ curve=(pts,c,width=3)=>'<polyline points="'+pts.map(t=>t.join(',')).join(' ')+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+width+'" stroke="'+c+'" fill="none"/>',
+ sample=(fn,min,max,N=180)=>Array.from({length:N+1},(_,i)=>fn(min+(max-min)*i/N)),
+ grid='<defs><pattern id="net" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M 28 0 H0 V28" stroke="#2e464b" stroke-width=".9" fill="none"/></pattern><linearGradient id="iron" x2="0" y2="1"><stop stop-color="#d5e4e6"/><stop offset="1" stop-color="#7194a6"/></linearGradient></defs><rect width="840" height="422" fill="url(#net)"/>';
+const models={
+slot:{tag:'理论力学　/　点的合成运动',title:'曲柄转一圈，滑杆何时换向？',hint:'抓住金色销 A 转动　·　也可直接拖动曲柄',main:'曲柄转角 φ',unit:'°',min:0,max:360,step:0.1,default:22,ps:[['槽与水平夹角 α',30,80,1,60,'°'],['曲柄长度 r',0.5,2,.1,1,' m'],['角速度 ω',.2,3,.1,1,' rad/s']],l1:'滑杆 BC 瞬时速度',l2:'滑杆运动方向',q:'在图中给出的 60° 斜槽下，曲柄从 22° 顺时针转到 30°，滑杆会继续向左吗？',check:'先核实支座 O 固定、曲柄 OA 顺时针、BC 只作水平平移，且槽 DE 与水平线的夹角不变。若约束不同，需要另建模型。',trace:'一圈内的速度变化',assume:'题图未给杆长与角速度，初值均取 1 作演示。图形随杆长自动取景，正方向向右。',notes:'φ 从左向水平线顺时针量起，φ̇ = ω。取 O 为原点，向右、向上为正。B 是槽中心线与水平线的交点。槽与 BC 刚接，槽长按一整圈行程示意。',formula:'xA = −r cos φ，yA = r sin φ\nxB = xA − yA cot α\nvB = rω(sin φ − cos φ cot α)\n= −rω cos(φ + α) / sin α'},
+slope:{tag:'微积分　/　导数的定义',title:'两点相遇时，斜率还在吗？',hint:'拖动金色点 Q　·　观察割线靠近切线',main:'水平增量 h',unit:'',min:-2,max:2,step:.01,default:1.5,ps:[['切点横坐标 a',-1,1,.1,.6,''],['二次项系数 k',.3,1.3,.1,.8,'']],l1:'割线斜率',l2:'切线斜率',q:'把 h 减到零，再从另一侧靠近。割线斜率会趋向同一个数吗？',check:'本页研究 f(x) = kx² 上的两点。请核对函数、目标点、横坐标增量及增量的正负方向。',trace:'斜率随 h 的变化',assume:'h = 0 时差商无定义。此时只显示切线和极限，不能把 0/0 直接相除。',notes:'两侧逼近给出相同的极限，故 f 在 a 处可导。图中金色是割线，青色虚线是切线。',formula:'f(x) = kx²\n[f(a+h) − f(a)] / h\n= k(2a+h)　(h ≠ 0)\nf′(a) = 2ka'},
+wave:{tag:'大学物理　/　简谐波',title:'两列波相遇，什么时候会抵消？',hint:'横向拖动波形　·　改变两列同频波的相位差',main:'相位差 Δφ',unit:'°',min:0,max:360,step:1,default:90,ps:[['第二列波的振幅 B',0,1.5,.05,1,' cm'],['共同波长 λ',1.5,5,.1,3,' m']],l1:'合振幅',l2:'两列波的关系',q:'相差半个周期，两列波就一定能完全抵消吗？试着改变第二列波的振幅。',check:'本页只适用于同频、同向、同波长的简谐波。请核对振幅和初相，不要与反向传播的驻波混淆。',trace:'合振幅随相位差的变化',assume:'第一列波振幅 A 固定为 1 cm。横轴展示同一时刻从 0 到 6 m 的介质。',notes:'线性介质中位移逐点相加。播放改变的是相位差参数，非波传播时间。',formula:'y₁ = A sin(2πx/λ)\ny₂ = B sin(2πx/λ + Δφ)\nR² = A² + B² + 2AB cos Δφ'}
+};
+let key,m,v,params,frame=0,down=false,origin='',rotation=0,dragSlot;
+function setText(id,value){$(id).textContent=value}
+function velocity(phi){let [a,r,w]=params;return -r*w*Math.cos((phi+a)*D)/Math.sin(a*D)}
+function waveAmp(phi){return Math.hypot(1+params[0]*Math.cos(phi*D),params[0]*Math.sin(phi*D))}
+function setVal(x){v=bound(Math.round(x/m.step)*m.step,m.min,m.max);$('slider').value=v;render()}
+function plot(fn){let values=sample(x=>[x,fn(x)],m.min,m.max),lim=Math.max(.01,...values.map(t=>Math.abs(t[1]))),X=x=>12+296*(x-m.min)/(m.max-m.min),Y=y=>47-y*37/lim;let pos=X(v);$('plot').innerHTML=line(10,47,310,47,'#a3b5ad',1.5,'4 4')+curve(values.map(([x,y])=>[X(x),Y(y)]),'#167368',2.5)+line(pos,4,pos,85,'#b54829',1.5)+circle(pos,Y(fn(v)),4.5,'#b54829')+label(10,98,m.min+m.unit,'#4f6a65',12,'start')+label(309,98,m.max+m.unit,'#4f6a65',12,'end')+(key==='slope'?circle(X(0),Y(fn(0)),4,'#fffefa','#167368',2):'')}
+function slot(){
+ let [alpha,r,w]=params,a=alpha*D,th=v*D,u=Math.cos(a),h=Math.sin(a),cx=537,cy=211,R=Math.min(133,141*h);
+ const x=cx-R*Math.cos(th),y=cy-R*Math.sin(th),b=x-(cy-y)*u/h,H=R/h+25,
+ point=(k,off=0)=>[b+k*u+off*h,cy-k*h+off*u],e=point(-H),d=point(H),vx=velocity(v);
+ dragSlot=[cx,cy];const left=b-373,anchor=184;
+ let z=grid+line(33,cy,765,cy,'#506472',1.8,'8 7')+'<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#68878b" stroke-width="2" stroke-dasharray="7 8"/>';
+ const tip=Math.min(b-30,anchor),railX=349;
+ z+=line(Math.max(19,left),cy,b,cy,'#5fa9aa',17)+line(Math.max(19,left),cy-4,b,cy-4,'#9fdcd4',3);
+ for(let j of [-1,1])z+=line(railX-25,cy+j*19,railX+25,cy+j*19,'#c5d8d7',6)+line(railX-25,cy+j*19,railX-25,cy+j*12,'#c5d8d7',4)+line(railX+25,cy+j*19,railX+25,cy+j*12,'#c5d8d7',4);
+ z+=label(Math.max(33,left+1),cy-22,'C',mint,23,'middle','f');
+ z+=line(...e,...d,'#496578',50)+line(...e,...d,'url(#iron)',42)+line(...e,...d,'#18333e',23);
+ z+=curve([[cx-26,cy+37],[cx,cy],[cx+26,cy+37],[cx-26,cy+37]],'#91a9ae',6)+line(cx-36,cy+38,cx+36,cy+38,'#91a9ae',5);
+ z+=line(cx,cy,x,y,'#9c6529',18)+line(cx,cy-2,x,y-2,'#efb560',13)+circle(cx,cy,9,'#c2dadc','#203d43',3);
+ z+=label(...point(H-8,35),'D','#cde1e4',21,'middle','f')+label(...point(-H+6,-35),'E','#cde1e4',21,'middle','f');
+ z+=label(b-23,cy-24,'B',mint,22,'middle','f')+label(cx+41,cy+35,'O','#d6e9e4',22,'middle','f');
+ z+=curve(sample(t=>[b-59*Math.cos(t),cy+59*Math.sin(t)],0,a,32),'#a6c3cf',2)+label(b-90*Math.cos(a/2),cy+91*Math.sin(a/2)+7,alpha+'°','#cbe0de',18);
+ z+=curve(sample(t=>[cx-52*Math.cos(t),cy-52*Math.sin(t)],0,th,90),gold,2.2);
+ z+=label(810,41,'φ = '+Number(v.toFixed(1))+'°',gold,23,'end');
+ let dx=110*vx/(r*w/h),ay=307,ax=135;
+ z+=label(ax,350,'BC 速度',gold,17)+line(ax-114,ay,ax+114,ay,'#365358',1.5);
+ if(Math.abs(dx)>.05)z+=line(ax,ay,ax+dx,ay,gold,4)+curve([[ax+dx-8*Math.sign(dx),ay-6],[ax+dx,ay],[ax+dx-8*Math.sign(dx),ay+6]],gold,4);
+ z+=circle(ax,ay,4,gold)+'<g class="drag">'+circle(x,y,23,'#ffd17a2b')+circle(x,y,13,gold,'#895322',3)+circle(x-3,y-4,4,'#ffebad')+'</g>'+label(x+44*h,y-13,'A',gold,24,'middle','f');
+ setText('v1',fmt(vx)+' m/s');setText('v2',eq(vx,0)?'瞬时静止 · 换向':vx<0?'← 向左运动':'向右运动 →');plot(velocity);
+ setText('explain','在 α = '+alpha+'° 时，φ = '+(90-alpha)+'° 和 '+(270-alpha)+'° 处，曲柄端点的速度恰好沿槽，滑杆瞬时速度为零并换向。销 A 此刻仍在运动。');
+ return z
+}
+function slope(){
+ const [a,k]=params,h=v,scale= Math.min(64,274/(k*9)),X=x=>420+120*x,Y=y=>345-y*scale,fun=x=>k*x*x,q=a+h;
+ let z=grid+line(40,345,800,345)+line(420,50,420,395)+label(805,331,'x')+label(438,67,'y');
+ for(let i=-3;i<=3;i++)z+=label(X(i),371,String(i),'#a3bdc6',15);
+ z+=curve(sample(x=>[X(x),Y(fun(x))],-3.2,3.2), '#dddacc',4);
+ let sl=2*k*a,sec=k*(2*a+h);
+ for(let [val,c,ds] of [[sl,mint,'9 7'],[sec,gold,'']]){
+  if(!ds&&eq(h,0))continue;
+  z+=line(X(-3.2),Y(fun(a)+(-3.2-a)*val),X(3.2),Y(fun(a)+(3.2-a)*val),c,3,ds)
+ }
+ z+=circle(X(a),Y(fun(a)),9,mint,'#102932',2)+label(X(a)-9,Y(fun(a))-21,'P',mint,22);
+ if(!eq(h,0))z+=line(X(q),Y(fun(q)),X(q),Y(fun(a)),gold,1.5,'6 6')+line(X(q),Y(fun(a)),X(a),Y(fun(a)),gold,1.5,'6 6')+circle(X(q),Y(fun(q)),11,gold,'#422d12',2)+label(X(q)+16,Y(fun(q))-15,'Q',gold,22);
+ z+=label(795,53,'f(x) = '+k+'x²','#fff9dc',24,'end','f');
+ setText('v1',eq(h,0)?'无定义':fmt(sec));setText('v2',fmt(sl));setText('explain','割线斜率与切线斜率之差是 kh。无论 h 从哪一侧趋近 0，这个差都趋近 0。恰好 h = 0 时两点重合，不能再画割线。');
+ plot(t=>k*(2*a+t));return z
+}
+function wave(){
+ let [b,l]=params,amp=waveAmp(v),z=grid;
+ for(let j=0;j<3;j++){
+  let y=[98,210,335][j],c=palette[j],f=x=>[Math.sin(2*Math.PI*x/l),b*Math.sin(2*Math.PI*x/l+v*D)][j];
+  z+=line(86,y,798,y,'#56747a',1.6,'5 6')+label(46,y+6,['波 1','波 2','合波'][j],c,18);
+  z+=curve(sample(x=>{let t=x*2*Math.PI/l;return [86+x*118,y-29*(j<2?f(x):Math.sin(t)+b*Math.sin(t+v*D))]},0,6,320),c,3.6)
+ }
+ z+=label(805,400,'6 m','#d5ebe7',16,'end')+label(85,400,'0','#d5ebe7',16);
+ setText('v1',fmt(amp)+' cm');setText('v2',eq(b,0)?'只有第一列波':eq(amp,0)?'完全抵消':eq(v,180)?'反相 · 部分抵消':eq(v%360,0)?'同相 · 最强':'相位错开');
+ setText('explain','同向同频的两列波相差 180° 时，合振幅最小，为 |A − B|。只有两列波等幅时才会处处抵消。改变共同波长会改变空间分布，不改变合振幅。');
+ plot(waveAmp);return z
+}
+function render(){
+ setText('mainValue',Number(v.toFixed(2))+m.unit);$('scene').innerHTML=({slot,slope,wave})[key]();
+ $('stops').querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',e.classList.toggle('on',eq(Number(e.dataset.x),v))));
+}
+function makeStops(){
+ let values=key==='slot'?[0,90-params[0],60,90,180,270-params[0],360]:key==='wave'?[0,90,180,270,360]:[-2,-.1,-.01,0,.01,.1,2];
+ $('stops').replaceChildren();for(let x of Array.from(new Set(values)).sort((u,w)=>u-w)){
+  let b=document.createElement('button');b.textContent=x+m.unit;b.dataset.x=x;b.onclick=()=>{stop();setVal(x)};$('stops').append(b)
+ }
+}
+function stop(){cancelAnimationFrame(frame);frame=0;setText('play','▶ 播放')}
+function start(){
+ if(frame){stop();return}
+ setText('play','Ⅱ 暂停');let prev=performance.now(),pos=v;if(pos>=m.max)pos=m.min;
+ function step(t){let dt=Math.min(.08,(t-prev)/1000);prev=t;pos+=dt*(key==='slot'?params[2]/D:key==='wave'?45:.42);
+ if(pos>=m.max){setVal(m.max);stop();return}
+ setVal(pos);frame=requestAnimationFrame(step)}
+ frame=requestAnimationFrame(step)
+}
+function reveal(visible){$('explain').hidden=!visible;setText('reveal',visible?'收起原因 −':'揭晓原因 ＋');$('reveal').setAttribute('aria-expanded',visible)}
+function init(model){
+ stop();key=Object.hasOwn(models,model)?model:'slot';m=models[key];
+ let saved=key===config.model?config:{};
+ $('brand').hidden=!!config.detached;
+ document.querySelectorAll('[data-model]').forEach(e=>{e.setAttribute('aria-pressed',e.classList.toggle('on',e.dataset.model===key));e.onclick=()=>init(e.dataset.model)});
+ for(let id of ['tag','hint','l1','l2','q','trace','formula','notes','check','assume'])setText(id,m[id]);
+ setText('topic',saved.title||m.title);if(saved.question)setText('q',saved.question);
+ if(saved.note)setText('assume',saved.note);
+ document.title=$('topic').textContent+' · 课影工坊';setText('sliderName',m.main);
+ Object.assign($('slider'),{min:m.min,max:m.max,step:m.step});$('slider').oninput=()=>{stop();setVal(+$('slider').value)};
+ $('ticks').innerHTML=sample(x=>'<span>'+x+m.unit+'</span>',m.min,m.max,4).join('');
+ $('params').replaceChildren();params=m.ps.map(([name,min,max,step,base,unit],i)=>{
+  let val=saved.params?.[i]??base;
+  let l=document.createElement('label');l.className='parameter';
+  l.innerHTML='<span>'+name+'<b></b></span><input type="range">';let input=l.querySelector('input');
+  Object.assign(input,{min,max,step,value:val});l.querySelector('b').textContent=input.value+unit;
+  input.oninput=()=>{stop();params[i]=+input.value;l.querySelector('b').textContent=input.value+unit;makeStops();render()};
+  $('params').append(l);return +input.value
+ });makeStops();reveal(false);setVal(saved.value??m.default);
+}
+$('reveal').onclick=()=>reveal($('explain').hidden);$('play').onclick=start;$('reset').onclick=()=>init(key);
+const scene=$('scene');
+function move(e){
+ if(!down)return;
+ const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(scene.getScreenCTM().inverse());
+ if(key==='slot'){let [cx,cy]=dragSlot;if(Math.hypot(pt.x-cx,pt.y-cy)<12)return;setVal((Math.atan2(cy-pt.y,cx-pt.x)/D+360)%360)}
+ if(key==='slope')setVal((pt.x-420)/120-params[0]);
+ if(key==='wave')setVal(360*(pt.x-86)/708)
+}
+scene.onpointerdown=e=>{stop();scene.setPointerCapture(e.pointerId);down=true;move(e)};scene.onpointermove=move;scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=()=>down=false;
+document.onvisibilitychange=()=>{if(document.hidden)stop()};
+$('file').onchange=()=>{
+ let f=$('file').files[0];if(!f)return;
+ if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>16*1024*1024){alert('请选一张不超过 16 MB 的 PNG、JPEG 或 WebP 图片。');return}
+ if(origin)URL.revokeObjectURL(origin);origin=URL.createObjectURL(f);rotation=0;$('original').style.transform='';$('original').src=origin;$('source').hidden=false;$('file').value='';
+};
+$('original').onerror=()=>{if($('original').getAttribute('src')){alert('原图无法读取，请换一张清晰图片。');$('remove').click()}};
+$('rotate').onclick=()=>{rotation=(rotation+90)%360;let im=$('original');let scale=rotation%180?Math.min(im.clientWidth/im.clientHeight,im.clientHeight/im.clientWidth):1;im.style.transform='rotate('+rotation+'deg) scale('+scale+')'};
+$('remove').onclick=()=>{$('source').hidden=true;$('original').removeAttribute('src');URL.revokeObjectURL(origin);origin=''};
+$('ask').onclick=()=>{$('custom').hidden=!$('custom').hidden;$('prompt').value='请用课影工坊的理科互动功能读这张题图。按原图约束制作一个可操作、能离线打开的独立 HTML，标明假设和单位，让学生先猜再验证。若题目不同，请重新设计合适的控件和模型。';setText('msg','')};
+$('close').onclick=()=>$('custom').hidden=true;
+$('copy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText($('prompt').value);ok=true}catch{ $('prompt').select();ok=document.execCommand('copy')}setText('msg',ok?'已复制，请带上题图发给 AI。':'请选中文字手动复制。')};
+$('save').onclick=()=>{
+ stop();let clone=document.documentElement.cloneNode(true);
+ let saved={...(config.model===key?config:{}),model:key,value:v,params,detached:true};
+ clone.querySelector('#config').textContent=JSON.stringify(saved).replace(/</g,'\\u003c');
+ clone.querySelector('#original').removeAttribute('src');clone.querySelector('#source').hidden=true;clone.querySelector('#custom').hidden=true;clone.querySelector('#prompt').textContent='';
+ let blob=new Blob(['<!doctype html>\n'+clone.outerHTML],{type:'text/html;charset=utf-8'});let l=document.createElement('a');
+ l.download='课影互动-'+key+'.html';l.href=URL.createObjectURL(blob);l.click();setTimeout(()=>URL.revokeObjectURL(l.href),30000);setText('status',' 已保存当前条件，下载的页面可独立打开。')
+};
+init(new URLSearchParams(location.search).get('model')||config.model);
+</script></body></html>
