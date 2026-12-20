@@ -5,6 +5,10 @@ sys.dont_write_bytecode=True
 from teacher_site import gallery,install,project,deploy
 def main(argv):
     command=argv[0] if argv and not argv[0].startswith('-') else 'open'
+    if command in ('doctor','support','shoot','slides','inspect','render','studio'):
+        from local_tools import setup,support
+        setup()
+        if command=='support':return support(argv[1:])
     if command=='doctor':
         from doctor import main as doctor
         doctor(argv[1:])

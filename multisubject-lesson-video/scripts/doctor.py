@@ -32,7 +32,41 @@ def check_link(key):
    r.read(256)
    return '本次可访问'
  except Exception:return '本次未连通，保留离线方案'
-def check(task,output,online=False,light=False):
+def memory():
+    try:
+        if os.name=='nt':
+            import ctypes as ct
+            class Info(ct.Structure):
+                _fields_=[('length',ct.c_uint32),('load',ct.c_uint32)]+[(k,ct.c_uint64) for k in 'abcdefg']
+            i=Info();i.length=ct.sizeof(i)
+            if ct.windll.kernel32.GlobalMemoryStatusEx(ct.byref(i)):
+                return [round(i.a/2**30,1),round(i.b/2**30,1)]
+        if sys.platform.startswith('linux'):
+            fields={k.split(':',1)[0]:int(k.split()[1]) for k in Path('/proc/meminfo').read_text().splitlines() if ':' in k}
+            return [round(fields[k]/2**20,1) for k in ('MemTotal','MemAvailable')]
+        if sys.platform=='darwin':
+            return [round(int(run(['sysctl','-n','hw.memsize']))/2**30,1),None]
+    except (ValueError,KeyError,AttributeError,OSError):pass
+    return [None,None]
+def budget(folder,seconds):
+    # Streaming video only. The task-specific rehearsal is the better estimate.
+    from local_tools import location
+    if not 0<seconds<=86400:raise ValueError('时长应在 1 秒到 24 小时之间。')
+    scale=max(1,seconds/90)
+    req={}
+    result={}
+    for kind,loc,mib in [('成片及素材',folder,384),('渲染临时',Path(tempfile.gettempdir()),512),('工具',location(),0)]:
+        while not loc.exists():loc=loc.parent
+        disk=loc.stat().st_dev
+        req[disk]=req.get(disk,0)+mib*scale
+        usage=shutil.disk_usage(loc)
+        result[kind]=dict(volume=loc.drive or '本机文件系统',freeGiB=round(usage.free/2**30,2),totalGiB=round(usage.total/2**30,2),estimateMiB=round(mib*scale),disk=disk)
+    for k,r in result.items():
+        r['spareGiB']=round(r['freeGiB']-req[r.pop('disk')]/1024,2)
+    return {'seconds':seconds,'basis':'720p 流式制作粗估，按每 90 秒预留；未计新装工具、模型及大规模逐帧缓存。','locations':result,'enough':min(v['spareGiB'] for v in result.values())>=3}
+def check(task,output,online=False,light=False,seconds=90):
+ from local_tools import setup,speech
+ setup()
  folder=Path(output).expanduser().resolve()
  while not folder.exists():folder=folder.parent
  space=shutil.disk_usage(folder)
@@ -46,7 +80,7 @@ def check(task,output,online=False,light=False):
    ok=run([binary('node'),'-e','console.log(require.resolve("'+pkg+'"))']) if binary('node') else ''
    ok='已找到组件' if ok else ''
   else:
-   file=binary(k);flag='--version' if k=='node' else '-version'
+   file=(os.getenv('FFMPEG') if k=='ffmpeg' else None) or binary(k);flag='--version' if k=='node' else '-version'
    if not file and k=='ffmpeg' and importlib.util.find_spec('imageio_ffmpeg'):
     file=run([sys.executable,'-B','-c','import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())'])
    val=run([file,flag]) if file else ''
@@ -55,6 +89,7 @@ def check(task,output,online=False,light=False):
  gpu=''
  if task in ('film','voice','math') and not light and binary('nvidia-smi'):
   gpu=run([binary('nvidia-smi'),'--query-gpu=name,memory.free','--format=csv,noheader'])[:160]
+ voices=speech() if task in ('film','voice') else []
  missing=[k for k in todo if not found.get(k)]
  if sys.version_info<(3,10) and todo:missing+=['python']
  links=list(dict.fromkeys(missing+({'voice':['sound'],'interactive':['geometry','physics'],'gallery':[],'slides':['office']}.get(task,['sound','office']))))
@@ -65,15 +100,20 @@ def check(task,output,online=False,light=False):
  plan='双击离线页面即可使用，浏览和拖动无需独立显卡。' if not todo else ('先用已有能力完成讲稿、分镜和互动页。缺的组件只补本节课需要的。' if missing else '本次基础工具已就绪，先试制一个短镜头，再按所选专项核验实际依赖。')
  if task=='voice':plan+=' 可录制本人讲解或使用已授权音轨。检测到显卡也不代表已装好语音模型。'
  elif task in ('math','film'):plan+=' 先试 720p、24 帧、单任务 CPU 制作。真三维场景另测图形支持，必要时先交图解并说明差别。'
- if small<3 and todo:plan='输出盘空间偏紧，先保存小型预览，选空闲目录后再渲染。'+plan
- return {'task':task,'system':platform.system()+' '+platform.machine(),'threads':os.cpu_count(),'output':str(Path(output).resolve()),'freeGiB':round(small,2),'totalGiB':round(space.total/2**30,2),'gpu':gpu or ('按轻量模式制作' if light else '当前任务无需检查' if task in ('gallery','interactive','slides') else '未确认可用的 NVIDIA 加速，先走 CPU 路线'),'tools':found,'missing':[TOOLS[k][0] for k in missing],'next':plan,'links':[{'name':TOOLS[k][0],'url':TOOLS[k][1],'why':TOOLS[k][2],'status':checks.get(k,'未联网检查')}for k in links]}
+ estimate=budget(folder,seconds) if task in ('film','math','voice') else None
+ if (small<3 or estimate and not estimate['enough']) and todo:plan='输出盘空间偏紧，先保存小型预览，选空闲目录后再渲染。'+plan
+ if task in ('film','voice'):
+  plan+=(' 已有配音资源，先复用并试音。' if voices else ' 未确认本地音源，可先交旁白稿和无声试片。')
+ auto={'PIL':'image','ffmpeg':'audio','pptx':'slides','numpy':'math'}
+ return {'memoryGiB_total_free':memory(),'budget':estimate,'speech':voices,'assisted':{TOOLS[k][0]:'support '+auto[k] for k in missing if k in auto},'task':task,'system':platform.system()+' '+platform.machine(),'threads':os.cpu_count(),'output':str(Path(output).resolve()),'freeGiB':round(small,2),'totalGiB':round(space.total/2**30,2),'gpu':gpu or ('按轻量模式制作' if light else '当前任务无需检查' if task in ('gallery','interactive','slides') else '未确认可用的 NVIDIA 加速，先走 CPU 路线'),'tools':found,'missing':[TOOLS[k][0] for k in missing],'next':plan,'links':[{'name':TOOLS[k][0],'url':TOOLS[k][1],'why':TOOLS[k][2],'status':checks.get(k,'未联网检查')}for k in links]}
 def main(args=None):
  ap=argparse.ArgumentParser(description='按本节课的实际需要检查环境，不安装软件，不上传教材。')
  ap.add_argument('--task',choices=['interactive','gallery','slides','film','voice','math'],default='film')
+ ap.add_argument('--seconds',type=int,default=90)
  ap.add_argument('--output',default='.')
  ap.add_argument('--light',action='store_true');ap.add_argument('--online',action='store_true',help='仅请求相关公开工具页面')
  ap.add_argument('--html',type=Path);ap.add_argument('--open',action='store_true')
- a=ap.parse_args(args);r=check(a.task,a.output,a.online,a.light)
+ a=ap.parse_args(args);r=check(a.task,a.output,a.online,a.light,a.seconds)
  print(json.dumps(r,ensure_ascii=False,indent=2))
  if a.html:
   template=(ROOT/'assets/设备助手.html').read_text('utf8')
