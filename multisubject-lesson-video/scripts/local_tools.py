@@ -79,6 +79,9 @@ def checkpack(name,stage=None):
     module=PACKS[name][0]
     code='import sys;'+('sys.path.insert(0,sys.argv[1]);' if stage else '')+'import '+module+' as m;'
     if stage:code+='from pathlib import Path;assert Path(m.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve());'
+    if name=='image':code+='from PIL import Image;Image.new("RGB",(1,1));'
+    if name=='slides':code+='p=m.Presentation();p.slides.add_slide(p.slide_layouts[6]);'
+    if name=='math':code+='m.arange(2).sum();'
     if name=='audio':code+='import subprocess;subprocess.check_call([m.get_ffmpeg_exe(),"-version"],stdout=subprocess.DEVNULL);'
     return run([sys.executable,'-B','-c',code+'print("ok")']+([str(stage)] if stage else []),20)=='ok'
 def support(argv):

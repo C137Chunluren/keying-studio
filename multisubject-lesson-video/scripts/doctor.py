@@ -74,7 +74,8 @@ def check(task,output,online=False,light=False,seconds=90):
  found={'python':sys.version.split()[0]}
  for k in todo:
   if k in ('PIL','numpy','pptx'):
-   ok=run([sys.executable,'-B','-c','import '+k+' as m;print(m.__version__)'])
+   probe={'PIL':'from PIL import Image;Image.new("RGB",(1,1));','numpy':'m.arange(2).sum();','pptx':'m.Presentation();'}[k]
+   ok=run([sys.executable,'-B','-c','import '+k+' as m;'+probe+'print(m.__version__)'])
   elif k in ('canvas',):
    pkg='@napi-rs/canvas'
    ok=run([binary('node'),'-e','console.log(require.resolve("'+pkg+'"))']) if binary('node') else ''
