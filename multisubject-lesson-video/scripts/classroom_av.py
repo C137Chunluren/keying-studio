@@ -3,8 +3,9 @@ import json, os, shutil, sys
 from pathlib import Path
 from specialists import read, materialize, select
 def tools():
-    cfg=Path(__file__).with_name("av.local.json")
-    env=json.loads(cfg.read_text("utf-8-sig")) if cfg.exists() else {}
+    from local_tools import setup
+    env=setup()
+    if not env.get('ffmpeg') and os.environ.get('FFMPEG'):env['ffmpeg']=os.environ['FFMPEG']
     for k in ("python","node","node_path","ffmpeg","ffprobe","model"):
         env[k]=os.getenv("KY_"+k.upper()) or env.get(k) or (sys.executable if k=="python" else os.getenv("NODE_PATH") if k=="node_path" else shutil.which(k) if k!="model" else os.getenv("QWEN_TTS_MODEL"))
     if os.name=="nt":os.environ.setdefault("LESSON_HOME",str(Path.home()/"课影工坊"/"制作资源"))
@@ -21,7 +22,7 @@ def value(p):
     return json.loads(p.read_text('utf-8-sig'))
 def dump(p,v):
     p.write_text(json.dumps(v,ensure_ascii=False,indent=2),'utf-8')
-def make(env, scene, name, reuse=None):
+def make(env, scene, name, reuse=None, with_deck=True):
     here=Path.cwd().resolve()
     src=Path(scene).resolve(strict=True)
     out=Path(name).resolve()
@@ -40,7 +41,7 @@ def make(env, scene, name, reuse=None):
         voice=Path(env['voice'])/'scripts'/'voice.py'
         ff=env['ffmpeg']
         child={**os.environ,'PYTHONUTF8':'1','FFMPEG_BINARY':ff,'HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1'}
-        if env.get("node_path"):child["NODE_PATH"]=env["node_path"]
+        if env.get("node_path"):child["NODE_PATH"]=os.pathsep.join(dict.fromkeys([env["node_path"],*child.get("NODE_PATH","").split(os.pathsep)])).rstrip(os.pathsep)
         def js(action):
             run([env['node'],script,src,env['math'],out,action],env=child)
         def dub(action,folder,*opts):
@@ -81,6 +82,11 @@ def make(env, scene, name, reuse=None):
         flags['review_duration']=bool(settings['seconds'] and abs(dur-float(settings['seconds']))>max(2,.12*float(settings['seconds'])))
         report={'file':str(movie),'streams':streams,'cue_end':cues['events'][-1]['end'],'seconds':dur,'review':flags,'sha256':hashlib.sha256(movie.read_bytes()).hexdigest()}
         dump(out/'review.json',report)
+        if with_deck:
+            mark('Making editable slides from the final film')
+            from companion_math import main as companion
+            report['slides']=companion(out,ff)
+            dump(out/'review.json',report)
         mark('Complete',file=str(movie))
         print(json.dumps(report,ensure_ascii=False))
     except Exception as exc:
@@ -92,8 +98,9 @@ if __name__=='__main__':
     ap.add_argument('scene',nargs='?')
     ap.add_argument('output',nargs='?')
     ap.add_argument('--reuse',help='reuse matching narration from a previous output in this project')
+    ap.add_argument('--video-only',action='store_true',help='Only when the teacher explicitly requests no slides')
     args=ap.parse_args()
     env=tools()
-    if args.scene and args.output:make(env,args.scene,args.output,args.reuse)
+    if args.scene and args.output:make(env,args.scene,args.output,args.reuse,not args.video_only)
     elif not args.scene and not args.output:print(json.dumps(env,ensure_ascii=False,indent=2))
     else:ap.error('scene.cjs and a new output directory are both required')

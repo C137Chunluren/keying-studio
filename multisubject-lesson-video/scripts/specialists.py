@@ -85,6 +85,8 @@ def route(argv):
             result.update(teaching.enrich(item,clip or {}))
             result['clip']=(clip or {}).get('id','')
             result['variant']=(clip or {}).get('variant','')
+            if args.topic:
+                result.update(teaching.topic_guide(item,args.topic))
             guide=result['specialist'].get('guide')
             if guide:
                 root=Path(guide).parent
@@ -103,6 +105,10 @@ def route(argv):
         if args.topic or args.subject:
             picks=teaching.recommend(methods,args.topic,args.subject)
             result['suggestions']=[teaching.brief(i,args.topic or args.subject) for i in picks]
+            if picks and teaching.wants_one_style(args.topic or args.subject):
+                first=result['suggestions'][0]
+                result['question']=first.get('question') or picks[0].get('ask') or first['why']
+                result['invitation']='可以直接说「就用这个」，我会沿用刚才的课题制作。'
             if not picks:result['note']='没有直接命中的样片。按老师要学生判断的动作另选跨学科讲法，不强推不相关的课程。'
         else:
             result['ideas']=[dict(style=x['id'],topic=x['topics'][0],shot=x['method']) for key in ('code-04','art-01','bio-09') for x in methods if x['id']==key]

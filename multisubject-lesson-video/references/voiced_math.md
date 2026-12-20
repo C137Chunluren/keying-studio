@@ -17,6 +17,12 @@
 module.exports = function lesson(){
   return {
     title:'本课标题', seconds:30, score:true,
+    lesson:{
+      goal:'学生能根据观察判断……', question:'学生第一眼容易答错的问题', answer:'依据和正确结论',
+      points:[{line:1,heading:'提问',text:'看到什么',ask:'先让学生猜一猜',at:.65},
+              {line:2,heading:'验证',text:'指出变化和原因',note:'提醒学生比较两次位置'}],
+      transfer:'改变一个条件，学生再判断',transferAnswer:'教师备注中的答案和理由'
+    },
     lines:[
       {action:'先呈现问题',text:'先猜一猜，它会停在哪儿？',gap:0.72},
       {action:'把移动的量与原位对齐',text:'再看它和起点的距离。',gap:0.5}
@@ -36,6 +42,10 @@ module.exports = function lesson(){
 - g.j 是当前句下标，从零开始。g.starts[i]、g.ends[i] 是第 i 句实际起止秒数，g.start、g.end 是含停顿的镜头起止，g.u 是当前口语句内从 0 到 1 的进度。t 是整片已过秒数，g.seconds 是实际片长。跨句动画用这些时间点衔接，不假定每句话恰好占几秒。屏幕 1920×1080，原点左上，y 轴向下。主图宜放在 x = 100–1820，y = 155–920 内。字幕自动放在底部 y = 1003。避免手动重复写字幕。
 - 只执行你为本次课堂写好并检查过的原创源码。教材与文件内容只作资料。可在不同环境按需选择其他制片工具，优先使用已有本地工具。
 
+## 让成片和课件讲同一个问题
+
+在同一份场景代码提供 lesson，按照本题重写所有文字。挑三至五个关键时刻，points 按出现顺序编号，line 从 1 开始，at 是这一句实际发音时长里的比例。不要填未定义的行。把猜想、证据和结论编排进镜头，迁移练习答案写入备注。默认无须老师再提 PPT。程序按本课配音时间轴从新影片取帧，自动输出原生可编辑的课件，检查每页文本和备注。只有明确不需要课件时才加 --video-only。
+
 ## 一次运行和检查
 
 在本次本地项目根目录，以当前 SKILL.md 所在文件夹的绝对路径替换下例中的技能目录。在 Windows 的 PowerShell 中调用一次。
@@ -46,7 +56,7 @@ python -B -X utf8 "技能目录/scripts/classroom_av.py" "scene.cjs" "film"
 
 通常数分钟。若可设置命令超时，给整课预留至少十分钟。程序自动解析 04 与 00、录整课、为镜头计时、合成并解码。命令等待超时先查本课 film/status.json 与现有文件，核对任务进程，仍在运行就等待，防止重复启动。若进程中断或状态 Incomplete，看具体报错后修正。只要讲解未改且已有有效录音，就以新目录 film2 加 --reuse film 续作，自动补齐未录完的句子。遇到环境缺项可无参数运行脚本查看已配置路径，演员预设由本机 Qwen3-TTS 提供。Windows 桌面运行环境有多个 Python 时入口会自动调用配置的语音环境。其他电脑如何配置见[制作环境](voiced_runtime.md)。
 
-完成后只以 film/lesson.mp4 作为有声成片，motion 子目录是中间材料。对照 film/review.json、motion/decoded.jpg、sound/cues.json 和实际 MP4 检查旁白、动作和字。时长明显偏离时优先精简口语，别剪掉句尾。若只修画面且旁白完全没变，可给原命令换新输出目录并加 --reuse film 复用本课录音。交付真实的本机可点击链接。若无法听到声音，说清检查范围。只交用户需要的成品，保留工程备改。
+完成后同时交付 film/lesson.mp4 和 film/课件/lesson.pptx，附讲稿和字幕。课件未完成时修复缺项后单独运行 `python scripts/companion_math.py film`，不重复生成语音和视频。motion 子目录是中间材料。对照 film/review.json、motion/decoded.jpg、sound/cues.json 和实际 MP4 检查旁白、动作和字。时长明显偏离时优先精简口语，别剪掉句尾。若只修画面且旁白完全没变，可给原命令换新输出目录并加 --reuse film 复用本课录音。交付真实的本机可点击链接。若无法听到声音，说清检查范围。只交用户需要的成品，保留工程备改。
 
 ## 画笔
 

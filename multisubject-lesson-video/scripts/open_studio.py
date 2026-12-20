@@ -9,6 +9,9 @@ def main(argv):
         from local_tools import setup,support
         setup()
         if command=='support':return support(argv[1:])
+    if command=='welcome':
+        from welcome import main as welcome
+        return welcome(argv[1:])
     if command=='doctor':
         from doctor import main as doctor
         doctor(argv[1:])

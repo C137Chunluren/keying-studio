@@ -61,17 +61,42 @@ def rank(data,topic,subject=''):
     if not scores[0][0]:return []
     minimum=max(1,min(44,scores[0][0]*.38)) if q else 1
     return [r for s,r in scores if s>=minimum]
+def wants_one_style(text):
+    # Count the requested recommendations, not objects in the subject matter.
+    q=norm(text).replace(' ','')
+    one=r'[一1](?:种|个|款|套)'
+    if re.search(r'(?:不要|别|不必|不限于|不止)(?:只|仅)?(?:推荐|给|选|挑)?(?:我)?'+one,q):
+        return False
+    style=r'(?:[^，。！？,.!?]{0,14}的)?(?:动画|视频|教学|讲解|呈现|表现|画面|制作){0,3}(?:风格|类型|讲法|形式|方式|方案)'
+    request=r'(?:推荐|建议|挑选?|选择?|只要|想要|只给|给我|仅需)(?:我|给我)?'
+    if re.search(r'(?:推荐|建议|选|挑|适合)(?:用|我用|给我)?哪(?:一)?(?:种|个|款)'+style,q) and not re.search(r'(?:多|几|[两二三四五2-9])(?:种|个|款)'+style,q):
+        return True
+    enough=r'(?:就(?:行|好|够|可以)|即可)'
+    return bool(re.search(request+one+'(?:'+style+'|'+enough+'|[，。！？,.!?]|$)',q)
+                or re.search(one+style+enough,q))
 def recommend(data,topic,subject=''):
     ranked=rank(data,topic,subject);by={s['id']:s for s in data}
     if not ranked:return []
+    if wants_one_style(topic or subject):return ranked[:1]
     ids=[r['id'] for r in ranked[:3]]+ranked[0]['related']
     return [by[i] for i in dict.fromkeys(ids) if i in by][:3]
 def clip_for(item,choice):
     title=norm(choice)
     return next((c for c in item.get('examples',[]) if title in (norm(c['title']),norm(c['id']))),next(iter(item.get('examples',[])),{}))
+def topic_guide(item,topic):
+    """A new lesson can borrow a method without inheriting a sample's question."""
+    q=norm(topic)
+    if not q or not item.get('topicGuides') or any(norm(c['title']) in q for c in item.get('examples',[])):return {}
+    for guide in item.get('topicGuides',[]):
+        if any(token(q,norm(term)) for term in guide['terms']):
+            return dict(why=guide['why'],example=guide['example'],question=guide['question'],
+                        note='这是本课的镜头建议。沿用讲法，按老师的题目重新设计场景和讲解。')
+    return {}
 def brief(item,topic=''):
     info=dict(method=item['id'],selected=item['route'],name=item['name'],course=item['course'],why=item['method'],
               example=item['example'],sample=item.get('examples',[]),state=item['availability'])
+    guide=topic_guide(item,topic)
+    if guide:return {**info,**guide,'sample':[],'state':'新课需另行编导'}
     _,clip=highlight(item,topic)
     if clip:
         info.update(clip=clip['id'],pick=clip['title'],example=clip['prompt'],question=clip['question'])

@@ -9,7 +9,9 @@ PACKS={'audio':('imageio_ffmpeg','imageio-ffmpeg','视频编码与音轨合成')
        'math':('numpy','numpy','数值运算与混音'),
        'voice':('pyttsx3','pyttsx3','调用系统中已有的语音做试读，不含神经音色')}
 def config():
+    from teacher_site import library_home
     f=Path(__file__).with_name('av.local.json')
+    if not f.is_file():f=library_home()/'本机配置'/'av.local.json'
     try:
         opts=json.loads(f.read_text('utf-8-sig')) if f.is_file() else {}
     except (ValueError,OSError):opts={}
@@ -18,6 +20,12 @@ def config():
         q=os.getenv('KY_'+k.upper()) or (opts.get(k) if isinstance(opts,dict) else None)
         if k=='model':q=q or os.getenv('QWEN_TTS_MODEL')
         if isinstance(q,str) and q and Path(q).is_absolute() and Path(q).exists():out[k]=q
+    if 'model' not in out:
+        cache=Path(os.environ.get('HF_HOME') or Path.home()/'.cache/huggingface')/'hub'
+        sources=[library_home()/'模型'/'Qwen3-TTS-1.7B-CustomVoice', *cache.glob('models--Qwen--Qwen3-TTS-1.7B-CustomVoice/snapshots/*')]
+        for p in sources:
+            if (p/'config.json').is_file() and (p/'model.safetensors').is_file():
+                out['model']=str(p);break
     return out
 def location():
     return data_home()/'组件'/(sys.implementation.cache_tag+'-'+platform.machine())

@@ -78,7 +78,7 @@ def check(task,output,online=False,light=False,seconds=90):
    ok=run([sys.executable,'-B','-c','import '+k+' as m;'+probe+'print(m.__version__)'])
   elif k in ('canvas',):
    pkg='@napi-rs/canvas'
-   ok=run([binary('node'),'-e','console.log(require.resolve("'+pkg+'"))']) if binary('node') else ''
+   ok=run([binary('node'),'-e','const c=require("@napi-rs/canvas").createCanvas(32,32);console.log(c.toBuffer("image/png").length)']) if binary('node') else ''
    ok='已找到组件' if ok else ''
   else:
    file=(os.getenv('FFMPEG') if k=='ffmpeg' else None) or binary(k);flag='--version' if k=='node' else '-version'

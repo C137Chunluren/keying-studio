@@ -35,7 +35,7 @@ if(op==='prepare'){
   for(const event of events){
     for(const t of [event.start,event.start+step*.55,event.end])stage(ctx,draft,t);
   }
-  store('intent.json',{seconds:doc.seconds||null,score:doc.score!==false});
+  store('intent.json',{title:doc.title,actions:doc.lines.map(v=>v.action||''),lesson:doc.lesson||{},seconds:doc.seconds||null,score:doc.score!==false});
   store('narration.json',{group:'04',style:doc.style||'自然、清晰的普通话，语气亲切，像大学教师在身旁一边指图一边解释。',speaker:doc.speaker||'Vivian',lines});
 }else if(op==='film'){
   const audio=JSON.parse(fs.readFileSync(file('sound/cues.json'),'utf8'));
