@@ -2,7 +2,7 @@
 from __future__ import annotations
 import unicodedata,re
 def norm(t):
-    return re.sub(r'\s+',' ',unicodedata.normalize('NFKC',str(t)).strip(' \n\t《》「」').lower()).strip()
+    return re.sub(r'\s+',' ',unicodedata.normalize('NFKC',str(t)).strip(' \n\t《》「」').lower().replace('’', "'")).strip()
 def match(methods,key):
     key=norm(key);key=re.sub(r'^(math|code|art|gallery|bio|en|sport)\s*[-_ ]?0?(\d{1,2})$',lambda m:f'{m[1]}-{int(m[2]):02}',key)
     if not key:return None
@@ -27,6 +27,7 @@ def highlight(row,text):
         if matches:
             # Long phrases, such as 选择排序, take priority over generic labels.
             points=61+9*max(min(6,len(s)) for s in matches)+min(2,len(matches))
+            if row['id']=='en-01' and n==0:points-=35  # A subject label should not outrank a specific scene.
             if row['id']=='code-04' and n==2:points+=30
             if row['id']=='code-04' and n>=3:points+=55 if n==4 else 35
             if row['id']=='code-04' and n==1 and 'c++' in q:points+=26
@@ -49,6 +50,7 @@ def rank(data,topic,subject=''):
             code=row['id']
             if code=='code-04' and re.search(r'c\+\+|python|编程|代码',q):sc+=9
             if code=='en-01' and re.search('英语|english|外语',q):sc+=10
+            if code.startswith('en-') and code!='en-01' and specificity and re.search('英语|英文|外语|english',q+' '+area):sc+=35
             if code=='math-03' and re.search(r'c\+\+|python',q) and not re.search('公式|数学|矩阵|复数|旋转',q):sc-=18
             if code=='math-06' and re.search('约瑟夫|环形|调度',q):sc+=18
             if code=='bio-09' and re.search('叶绿体|光合作用|类囊体',q):sc+=10
@@ -100,10 +102,6 @@ def brief(item,topic=''):
     _,clip=highlight(item,topic)
     if clip:
         info.update(clip=clip['id'],pick=clip['title'],example=clip['prompt'],question=clip['question'])
-    for terms,prompt in item.get('adapt',[]):
-        if any(token(norm(topic),term) for term in terms):
-            info.update(example=prompt,note='借用样片的讲法，按这个课题另做模型和镜头。')
-            break
     return info
 def get_choice(rows,methods,choice,select):
     wanted=match(methods,choice)

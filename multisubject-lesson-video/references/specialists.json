@@ -1,5 +1,5 @@
 {
-  "sha256": "317c064e40d1b53f97c27d5127e00d677b5c171fd44f06bdb889fb8cf83ba598",
+  "sha256": "5dc84896a948fc03e712e630bac2e855167ad36a786b09da3250cd07f8e50bee",
   "specialists": {
     "00": {
       "skill": "ky-teacher-voice",
@@ -45,10 +45,10 @@
     },
     "06": {
       "skill": "ky-english-acting",
-      "capabilities": "双语场景表演，用撤图、纸飞机判罚、舞台方位等后果表现澄清、比较与换参照。",
-      "limits": "内置中文指令结构只提供给制作助手。教师可自由表达。其他故事需要重新写表演与镜头。",
+      "capabilities": "经典角色表演和五组英语课例。简笔画澄清误会，立体纸片演时间和空间，电视喜剧演语用，绘本木偶练句式，词义动作练短语。",
+      "limits": "en-01 至 en-05 每组有 A、B、C 三个已编排场景。shoot 输出双语无声画面。新故事需要重编动作，配音和混音由 00 负责。",
       "dependencies": "编排只需 Node.js，实测 v24.14.1。渲染另需 @napi-rs/canvas 0.1.100、PATH 中的 FFmpeg（libx264 和 AAC）及支持的中文字体。接配音用 48 kHz 16/24 位 PCM WAV。无 GPU、网络需求。",
-      "files": 31
+      "files": 45
     },
     "07": {
       "skill": "ky-cell-journey",

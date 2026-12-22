@@ -195,9 +195,18 @@ def render(argv):
             python('take2.py',name,where,*vals(*params),'--backend','cpu',*segment(),*(['--thumb'] if a.proof else []))
     elif g=='06' and key=='en-01':
         allow('brief','proof')
-        t=a.brief or ('迎新导览：音乐厅在左，访客去音乐厅' if cut=='A' else '试飞汇报：金色2到7米，蓝色0到6米')
-        if (cut=='A' and not t.startswith('迎新导览')) or (cut=='B' and not t.startswith('试飞汇报')):raise ValueError('先按导演说明把输入调整为该故事能表达的范围。')
-        run([node,src/'paper.cjs','--brief',t,where,*(['proof','1.3,6,12.7,16.1,20.1,24.5'] if a.proof else ['movie'])])
+        choices={'A':('迎新导览：音乐厅在左，访客去音乐厅','1.3,6,12.7,16.1,20.1,24.5'),
+                 'B':('试飞汇报：金色2到7米，蓝色0到6米','1.3,6,12.7,16.1,20.1,24.5'),
+                 'C':('戏剧排练：把椅子移到舞台左侧','1.2,3.7,5.3,7.9,9.6')}
+        default,times=choices[cut]
+        t=a.brief or default
+        if not t.startswith(default[:4]):raise ValueError('场景不匹配。请检查课例编号和输入指令。')
+        run([node,src/'paper.cjs','--brief',t,where,*(['proof',times] if a.proof else ['movie'])])
+    elif g=='06' and key in ('en-02','en-03','en-04','en-05'):
+        allow('brief','proof')
+        # The renderer validates the selected scene before creating any files.
+        env['KY_EXPECT_CASE']=cut
+        run([node,home/'screen/scripts/play.cjs',key,a.brief or ex['brief'],where,'proof' if a.proof else 'movie'])
     elif g=='07':
         allow('values','seconds')
         num=int(key[-2:])
