@@ -1981,7 +1981,9 @@ function rehearse(t){
 const frameBase=46.68,finish=73.77;
 async function prep(t){
  if(t<14.4)await firstLight;
- if(t>3&&t<25.79)await graphic('sea');
+ // The second painting is first visible at 13.44s. Do not block the first scene on its download.
+ if(t>3&&t<13.44&&!books.sea)graphic('sea').catch(()=>{});
+ if(t>=13.44&&t<25.79)await graphic('sea');
  if(t>=11&&t<25.79||paced.weak&&t>=23.1&&t<64)await stillPort();
  if(!paced.weak&&t>=44.9&&t<frameBase)previewLeaf()
 }
@@ -2031,20 +2033,23 @@ function visualSound(enabled){
  canSound=enabled;
  vol.classList.toggle('live',enabled);vol.setAttribute('aria-label',enabled?'静音':'打开声音');
 }
+let starting=false;
 function enable(){
- if(muted||finished||time>=finish)return;
- sound.muted=false;sound.currentTime=Math.min(time,finish-.01);
+ if(muted||finished||time>=finish||starting)return;
+ sound.muted=false;
+ // Only an explicit seek or a resume after silent playback moves the audio cursor.
+ if(Math.abs(sound.currentTime-time)>.045)sound.currentTime=Math.min(time,finish-.01);
  let r=sound.play();
- if(r)r.then(()=>visualSound(true)).catch(e=>{if(e.name!=='AbortError')visualSound(false)})
+ if(r){
+  starting=true;
+  r.then(()=>visualSound(true)).catch(e=>{if(e.name!=='AbortError')visualSound(false)}).finally(()=>{starting=false})
+ }
 }
 function sync(t){
- let smoothPlaying=!held&&!paused&&!document.hidden&&performance.now()-lastInput>155&&t<finish;
+ let smoothPlaying=!held&&!paused&&!document.hidden&&performance.now()-lastInput>155&&Math.abs(wheelDelta)<=.001&&t<finish;
  if(held||paused||finished)stopDecode();
  if(!smoothPlaying||muted){if(!sound.paused)sound.pause();return}
- if(canSound){
-  if(sound.paused)enable();
-  else if(!sound.seeking&&Math.abs(sound.currentTime-t)>.106)sound.currentTime=t;
- }
+ if(canSound&&sound.paused&&(!sound.ended||t<finish-.05))enable();
 }
 function cue(){if(!scheduled&&!document.hidden){scheduled=true;frame=requestAnimationFrame(advance)}}
 const hall=$('#hall');
@@ -2083,11 +2088,17 @@ async function advance(now){
  if(Math.abs(wheelDelta)>.001){
   let q=wheelDelta*(1-Math.exp(-dt*14));time=Math.max(0,Math.min(finish,time+q));wheelDelta-=q;
   if((time===0&&wheelDelta<0)||(time===finish&&wheelDelta>0)||Math.abs(wheelDelta)<.018)wheelDelta=0
- }else if(!paused&&!held&&now-lastInput>140)time=Math.min(finish,time+dt);
+ }else if(!paused&&!held&&now-lastInput>155){
+  // While audible, render the position already played. A missed frame never rewinds the soundtrack.
+  if(canSound&&!muted&&!sound.paused&&!sound.seeking)time=Math.min(finish,sound.currentTime);
+  else if(canSound&&!muted&&sound.ended&&time>finish-.6)time=finish;
+  else if(!starting&&(!canSound||muted))time=Math.min(finish,time+dt)
+ }
  time=Math.min(finish,Math.max(time,0));
  // Use the pause between the landing and the first keystroke for the catalogue DOM.
  if(time>=65.66&&!asked)mountGallery();
  if(time>72.62&&!ready)time=72.62;
+ if(ready&&canSound&&!muted&&sound.ended&&time>=72.62&&now-lastInput>155)time=finish;
  finished=time>=finish;
  if(finished&&!sound.paused)sound.pause();
  if(now-lastInput<440&&Math.abs(preScrub)>.16&&time<60){
