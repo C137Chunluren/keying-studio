@@ -1,5 +1,5 @@
 {
-  "sha256": "5dc84896a948fc03e712e630bac2e855167ad36a786b09da3250cd07f8e50bee",
+  "sha256": "e699f18d431191d4b67c8ad421e00615f58a65b2db8a2c898eef78702c0c0f53",
   "specialists": {
     "00": {
       "skill": "ky-teacher-voice",
@@ -45,10 +45,10 @@
     },
     "06": {
       "skill": "ky-english-acting",
-      "capabilities": "经典角色表演和五组英语课例。简笔画澄清误会，立体纸片演时间和空间，电视喜剧演语用，绘本木偶练句式，词义动作练短语。",
-      "limits": "en-01 至 en-05 每组有 A、B、C 三个已编排场景。shoot 输出双语无声画面。新故事需要重编动作，配音和混音由 00 负责。",
-      "dependencies": "编排只需 Node.js，实测 v24.14.1。渲染另需 @napi-rs/canvas 0.1.100、PATH 中的 FFmpeg（libx264 和 AAC）及支持的中文字体。接配音用 48 kHz 16/24 位 PCM WAV。无 GPU、网络需求。",
-      "files": 45
+      "capabilities": "经典短剧、简笔画、立体纸片、电视喜剧、绘本木偶、词义动作和英语绘画寓言。绘画寓言用英文独白、重复句式和角色的选择呈现隐喻。",
+      "limits": "en-01 至 en-05 各有三个双语无声场景。en-06 有一部英语有声双语样片，可建项、按时轴排字幕、封装并核验影片。新故事的原画、表演与声音须另行创作。",
+      "dependencies": "en-06 建项和排字幕使用 Python 3.10+ 标准库，封装与验片需 FFmpeg、FFprobe、libass、libx264 和字体。其余英语场景使用 Node.js、@napi-rs/canvas、FFmpeg 和中文字体。",
+      "files": 55
     },
     "07": {
       "skill": "ky-cell-journey",

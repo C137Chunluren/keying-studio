@@ -81,11 +81,17 @@ def render(argv):
     ap.add_argument('--file',type=P,help='本课已检查的 JSON 计划或网格。')
     ap.add_argument('--seconds',nargs=2,type=float,help='原始时轴起点和终点。')
     ap.add_argument('--proof',action='store_true',help='限有专门排演模式的场景，不自动降级。')
+    ap.add_argument('--new',action='store_true',help='en-06 新建绘画寓言工程，保留可编辑的时轴。')
+    ap.add_argument('--picture',type=P,help='en-06 已创作的无字画面。')
+    ap.add_argument('--mix',type=P,help='en-06 与画面等长的完整混音。')
     a=ap.parse_args(argv)
     case=a.case or ('D' if a.style in ('code-04','火柴人对战代码') and not a.values and not a.brief and not a.file else '')
     row,item,ex=choose(a.style or a.clip,case)
     if not item:raise ValueError('教师声音请用 route --type 00。')
     key=item['id'];g=row['id']
+    if a.new or a.picture or a.mix:
+        if key!='en-06':raise ValueError('--new、--picture 和 --mix 仅用于英语绘画寓言 en-06。')
+        if not a.out:raise ValueError('请用 --out 指定全新目录。')
     if not a.out:
         output({k:item.get(k) for k in ['id','name','availability','examples','making','variables','requires','guideSection']})
         return 0
@@ -193,6 +199,30 @@ def render(argv):
             name,*params={('code-01','A'):['memory',4,2,3],('code-01','B'):['dispatch','bubble'],('code-03','A'):['paper',7,4],
                     ('code-05','A'):['dial',52],('code-05','B'):['wheel',12,48]}[(key,cut)]
             python('take2.py',name,where,*vals(*params),'--backend','cpu',*segment(),*(['--thumb'] if a.proof else []))
+    elif g=='06' and key=='en-06':
+        allow('file','proof')
+        fable=home/'fable'
+        cli=[py,'-X','utf8','-B',fable/'scripts/fable.py']
+        if a.new:
+            if a.file or a.proof or a.picture or a.mix:
+                raise ValueError('新建工程请单独使用 --new 和 --out。')
+            run([*cli,'new',where])
+            output(dict(style=key,stage='new',output=str(where),plan=str(where/'plan.json'),
+                        guide=str(fable/'SKILL.md'),videos=[],
+                        next='编排听力目标、初始猜测和结尾动作，创作原画与配音，按实录时间填写 plan.json。'))
+            return 0
+        if a.proof:
+            if a.picture or a.mix:raise ValueError('--proof 只排字幕。交付成片时去掉 --proof。')
+            plan=a.file or fable/'assets/cage.json'
+            run([*cli,'titles',plan,where])
+            output(dict(style=key,stage='titles',checkOnly=True,output=str(where),plan=str(plan),
+                        sample=a.file is None,videos=[],next='核对字幕和动作时码。新课请用自己的时轴、无字画面和完整混音合成。'))
+            return 0
+        if not (a.file and a.picture and a.mix):
+            raise ValueError('en-06 建项用 --new，排字幕用 --proof。合成新片须同时提供 --file 时轴、--picture 无字画面和 --mix 完整混音。')
+        picture,mix=a.picture.expanduser().resolve(),a.mix.expanduser().resolve()
+        if not picture.is_file() or not mix.is_file():raise ValueError('请检查本课无字画面和混音文件。')
+        run([*cli,'finish',a.file,where,'--picture',picture,'--mix',mix])
     elif g=='06' and key=='en-01':
         allow('brief','proof')
         choices={'A':('迎新导览：音乐厅在左，访客去音乐厅','1.3,6,12.7,16.1,20.1,24.5'),

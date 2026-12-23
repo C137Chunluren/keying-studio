@@ -9,7 +9,7 @@ def match(methods,key):
     for row in methods:
         if key==row['id']:return row
         if not key.isdigit() and any(key==norm(c['id']) for c in row.get('examples',[])):return row
-    exact=[row for row in methods if key in [norm(t) for t in [row['name'],*[c['title'] for c in row.get('examples',[])]]]]
+    exact=[row for row in methods if key in [norm(t) for t in [row['name'],*row.get('aliases',[]),*[c['title'] for c in row.get('examples',[])]]]]
     if len(exact)==1:return exact[0]
     return None
 def token(q,t):
