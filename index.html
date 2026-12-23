@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liezus课影工坊</title><meta name="theme-color" content="#070604"><link rel="icon" href="data:,">
+<link rel="preload" as="image" href="scene/dial.webp">
+<link rel="preload" as="image" href="scene/owl.webp">
+<style>
+*{box-sizing:border-box}html,body{padding:0;margin:0;overscroll-behavior:none;background:#070604;overflow:hidden;height:100%;width:100%}
+main{display:grid;position:fixed;inset:0;isolation:isolate;place-items:center;touch-action:none;user-select:none;isolation:isolate;cursor:default;-webkit-tap-highlight-color:transparent}
+#world{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#8c5824 url('scene/dial.webp') center/cover}
+#art,#drop{position:absolute;width:100%;height:100%;inset:0;display:block;pointer-events:none}
+#hall{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fffdf7;outline:none}
+#hall[inert]{pointer-events:none}
+main.proscenium #world{display:none}
+main:focus{outline:none}
+#volume{font:12px "Microsoft YaHei",sans-serif;position:absolute;top:max(15px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));display:flex;align-items:center;gap:7px;background:none;border:none;color:#fff9e7;padding:9px;opacity:.77;filter:drop-shadow(0 1px 4px #28140a);cursor:pointer;transition:opacity .3s}
+#volume:hover{opacity:1}#volume svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#volume .sound,#volume.live .nosound,#volume.live span{display:none}#volume.live .sound{display:block}
+[hidden]{display:none!important}#volume.live{opacity:0}main.controls #volume.live,#volume.live:focus-visible,#volume.live:hover{opacity:.86}
+#speed{position:absolute;left:50%;bottom:max(17px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:7px 14px;white-space:nowrap;color:#fff9eb;font:12px/1.3 system-ui,sans-serif;letter-spacing:.11em;text-shadow:0 1px 4px #17100b;pointer-events:none;opacity:0;transition:opacity .26s}
+#speed.visible{opacity:.84}main.paper #speed,main.paper #volume{display:none}
+#failure{color:#111;background:white;position:absolute;inset:0;display:grid;place-items:center;text-decoration:none;font:40px Georgia,serif}
+@media(orientation:portrait){#speed{bottom:max(5%,env(safe-area-inset-bottom))}}
+</style>
+</head><body>
+<iframe id="hall" title="课影工坊样片馆" allowfullscreen inert aria-hidden="true"></iframe>
+<main tabindex="-1" aria-label="Liezus 课影工坊开场动画。滚动快进或回看，结束后自动进入样片馆，按 End 可直达。">
+<div id="world"><canvas id="art" width="1280" height="720" aria-label="由钟楼、海上日出、小镇通往叶片的动画。向下滚动加速，向上滚动倒回。"></canvas></div>
+<canvas id="drop" aria-hidden="true"></canvas>
+<audio id="track" preload="auto" src="scene/world.m4a"></audio>
+<button id="volume" class="live" aria-label="打开声音"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"/><path class="sound" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="nosound" d="M16 9l6 6m0-6-6 6"/></svg><span>声音</span></button>
+<div id="speed" aria-hidden="true"></div>
+<a hidden href="gallery.html" id="failure">Liezus课影工坊</a>
+</main>
+<script src="scene/three.min.js"></script>
+<script src="world.js"></script>
+</body></html>
+
+
