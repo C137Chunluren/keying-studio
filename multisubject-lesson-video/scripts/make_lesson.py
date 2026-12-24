@@ -93,7 +93,9 @@ def render(argv):
         if key!='en-06':raise ValueError('--new、--picture 和 --mix 仅用于英语绘画寓言 en-06。')
         if not a.out:raise ValueError('请用 --out 指定全新目录。')
     if not a.out:
-        output({k:item.get(k) for k in ['id','name','availability','examples','making','variables','requires','guideSection']})
+        info={k:item.get(k) for k in ['id','name','availability','examples','making','variables','requires','guideSection']}
+        info.update(mode='replay',note='这里列出的是已有课例的复拍范围。新课用 route --style 加 --topic 设计，再按本题制作独立场景。')
+        output(info)
         return 0
     if not ex:raise ValueError('当前只有讲法。先按本课内容编导，不会调用其他风格代替。')
     cut=ex['variant'];where=a.out.expanduser().resolve()
@@ -287,5 +289,5 @@ def render(argv):
     if not where.is_dir():raise ValueError('未得到输出目录。')
     files=[x for x in where.rglob('*.mp4') if not re.match('part[0-9]',x.name)]
     if not files and not a.proof:raise ValueError('程序没有输出 MP4。请检查分镜与运行环境。')
-    output({'style':key,'case':cut,'checkOnly':a.proof,'output':str(where),'videos':[str(x) for x in files],'next':'核对新题、取景与画面。按成片时码处理讲稿、拟音和可编辑课件。'})
+    output({'mode':'replay','style':key,'case':cut,'checkOnly':a.proof,'output':str(where),'videos':[str(x) for x in files],'next':'核对新题、取景与画面。按成片时码处理讲稿、拟音和可编辑课件。'})
     return 0

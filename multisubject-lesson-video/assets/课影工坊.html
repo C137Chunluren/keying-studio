@@ -720,8 +720,14 @@ function highlight(row,text){
  return winner
 }
 function suggest(text,sub='',strict=false){
- const q=norm(text),area=norm(sub);
- const sorted=styles.map(r=>{
+ const excluded=new Set(),requested=new Set(),area=norm(sub);
+ const q=norm(text).replace(/(?:不想要|不要|不需要|不用|别用|不做|别做|避免|排除)\s*(?:用|做成|做)?\s*(二维|2d|三维|3d|立体)/g,(_,d)=>{
+   excluded.add(/二维|2d/.test(d)?'en-03':'en-02');return ''
+ });
+ if(/二维|2d/.test(q))requested.add('en-03');
+ if(/三维|3d|立体(?:英语|动画|短剧|纸片)/.test(q))requested.add('en-02');
+ if(requested.size===1)excluded.add(requested.has('en-02')?'en-03':'en-02');
+ const sorted=styles.filter(r=>!excluded.has(r.id)).map(r=>{
   const direct=q.includes(norm(r.name))||q.includes(r.id);
   const hit=[...new Set(r.tags.map(norm))].filter(k=>token(q,k)).reduce((n,t)=>n+4*Math.min(6,t.length),0);
   let n=(direct?660:0)+highlight(r,q||area)[0]+hit+(q.includes(norm(r.course))?26:0);
@@ -732,6 +738,12 @@ function suggest(text,sub='',strict=false){
   if(!direct&&r.id==='en-01'&&/(?:英语|english|外语)/.test(q))n+=10;
   if(!direct&&r.id.startsWith('en-')&&r.id!=='en-01'&&highlight(r,q||area)[0]&&/英语|英文|外语|english/.test(q+' '+area))n+=35;
   if(!direct&&r.id==='math-03'&&/(?:c\+\+|python)/.test(q)&&!/(公式|数学|矩阵|复数|旋转)/.test(q))n-=18;
+  if(!direct&&r.id==='math-08'&&/截面|截出|空间几何|三视图|异面直线|俯视|侧视|从[正侧]面看/.test(q))n+=42;
+  if(!direct&&/英语|英文|口语|english/.test(q+' '+area)){
+    if(requested.has(r.id))n+=220;
+    if(r.id==='en-03'&&/语气|礼貌|接话|接住|寒暄|插话|委婉|二维|2d/.test(q))n+=120;
+    if(r.id==='en-02'&&/指路|问路|方位|空间位置|立体|三维|3d/.test(q))n+=120;
+  }
   if(!direct&&r.id==='math-06'&&/(?:约瑟夫|环形|调度)/.test(q))n+=18;
   if(!direct&&r.id==='bio-09'&&/(?:叶绿体|光合作用|类囊体)/.test(q))n+=10;
   if(!direct&&r.id==='code-03'&&/(?:递归|字符串|类型转换)/.test(q))n+=18;
@@ -743,7 +755,7 @@ function suggest(text,sub='',strict=false){
  const hits=sorted.filter(v=>v[0]>=low).map(v=>v[1]);
  if(strict&&!hits.length)return [];
  const ids=hits.length?[...hits.slice(0,3).map(x=>x.id),...hits[0].related]:['code-04','art-01','bio-09'];
- return [...new Set(ids)].slice(0,3).map(id=>byStyle.get(id))
+ return [...new Set(ids)].filter(id=>!excluded.has(id)).slice(0,3).map(id=>byStyle.get(id))
 }
 // A film belongs to the lesson it actually teaches. "subjects" on a style
 // is still used by suggest() for reusing a technique in a different class.
@@ -994,7 +1006,7 @@ function showFilm(id,from){
  ${optional?'<div class="captionbar"'+(showText?'':' hidden')+'><span id="line" aria-live="off"></span></div>':''}
  <div class="movieInfo">
  ${siblings.length>1?'<div class="siblings" role="group" aria-label="切换课例">'+siblings.map(x=>'<button data-a="play" data-id="'+x.id+'" aria-pressed="'+(id===x.id)+'" title="'+esc(x.title)+'">'+figLabel(x)+' · '+(x.subject!==c.subject?esc(x.subject)+' · ':'')+esc(x.title)+'</button>').join('')+'</div>':''}
- <div class="tags">${esc(c.subject)} <i></i> ${esc(c.course)}${c.focus?' · '+esc(c.focus):''} <i></i> ${esc(c.tech)} <i></i> ${esc(grade)}</div>
+ <div class="tags">${esc(c.subject)} <i></i> ${esc(c.course)}${c.focus?' · '+esc(c.focus):''} <i></i> ${esc(c.tech)} <i></i> ${esc(grade)}${c.src?'':' <i></i> 样片编号 '+esc(c.id)}</div>
  <h2 id="film-title">${esc(c.title)}</h2><p>${esc(note)}</p>
   ${!related&&c.pauseAt?'<div class="teaching-beat"><button type="button" class="caption-toggle" data-teach="pause">停在提问处 · '+Number(c.pauseAt.toFixed(2))+' 秒'+'</button><details><summary>参考答案</summary><p>'+esc(c.answer)+'</p></details></div>':''}
  <div class="footctl"><div class="actions"><select id="speed" aria-label="播放速度"><option value="1">原速</option><option value="0.5">0.5 倍</option><option value="0.75">0.75 倍</option><option value="1.25">1.25 倍</option><option value="1.5">1.5 倍</option></select>
@@ -1069,10 +1081,11 @@ function recommend(){
  const recs=unsure?[]:[method,...rows.filter(s=>s.id!==method.id)].slice(0,3);
  $('#suggest').innerHTML=recs.map(s=>`<button data-a="choose" data-id="${s.id}" aria-pressed="${s.id===method.id}" class="${s.id===method.id?'active':''}">${esc(s.name)}</button>`).join('')+(fixed?'<button data-a="auto">按课题推荐</button>':'');
  $('#style').value=unsure?'':method.id;
- $('.prompt',form).hidden=unsure;$('#suggest').hidden=unsure;
- $('#guide').textContent=unsure?'暂时没有直接对应的样片。可以直接复制需求，让我根据这节课要解决的问题设计镜头。也可以自己挑一种讲法。':(fixed?'已选':'建议')+' '+method.route+' · '+method.name+(choice?' · 参考《'+choice.title+'》':method.examples.length?'':' · 暂无独立样片')+'。'+(lesson?lesson.question:method.method);
- $('#example').textContent=lesson?.example||choice?.example||method.example;
- $('.freedom',form).textContent=unsure?'只说知识点也行。需要教材时，回到对话附上选页即可。':'例句只供参考。你也可以只说一个知识点，描述想讲的问题，或给我几页教材，我来设计。';
+ const hasTopic=!!(topic.trim()||remarks.trim());
+ $('.prompt',form).hidden=unsure||hasTopic||fixed;$('#suggest').hidden=unsure;
+ $('#guide').textContent=unsure?'暂时没有直接对应的样片。可以直接复制需求，让我根据这节课要解决的问题设计镜头。也可以自己挑一种讲法。':(fixed?'已选':'建议')+' '+(choice?choice.id:method.id)+' · '+method.name+(choice?' · 参考《'+choice.title+'》':method.examples.length?'':' · 暂无独立样片')+'。'+(hasTopic||fixed?'借用画风和动作表演方式，分镜与机位按新内容设计。':method.method);
+ $('#example').textContent=hasTopic||fixed?'':(choice?.example||method.example);
+ $('.freedom',form).textContent=hasTopic?'复制内容包含当前课题。可随时改回自己的表述。':unsure?'只说知识点也行。需要教材时，回到对话附上选页即可。':fixed?'说说这次想讲的内容。选片只确定画风和表演方式。':'例句只供参考。你也可以只说一个知识点，描述想讲的问题，或给我几页教材，我来设计。';
  $('[data-a="undoTopic"]',form).hidden=restoreTopic===null;
  $('#ideas').hidden=!showIdeas;
  if(showIdeas){
@@ -1091,7 +1104,7 @@ function make(id,ideas=false,sample=''){
  showIdeas=ideas;ideaRound=0;
  const groups=[...new Set(styles.map(s=>s.route))].sort();
  form.innerHTML=`${close()}<div class="form-pad"><h2 id="form-title">这节课，想怎么讲？</h2>
- <label>视频类型<select id="style"><option value="">按课题推荐</option>${groups.map(g=>'<optgroup label="'+esc(g+' · '+byId.get(g).name)+'">'+styles.filter(s=>s.route===g).map(s=>'<option value="'+s.id+'">'+esc(s.name)+'　·　'+s.id+'</option>').join('')+'</optgroup>').join('')}</select></label>
+ <label>视频类型<select id="style"><option value="">按课题推荐</option>${groups.map(g=>'<optgroup label="'+esc('专项 '+g+' · '+byId.get(g).name)+'">'+styles.filter(s=>s.route===g).map(s=>'<option value="'+s.id+'">'+esc(s.name)+'　·　'+s.id+'</option>').join('')+'</optgroup>').join('')}</select></label>
  <p id="guide" class="small"></p>
  <section class="prompt"><div><strong>可以这样说</strong><button data-a="apply">带入示例 ${ico('arrow',14)}</button></div><p id="example"></p></section>
  <p class="freedom">例句只供参考。你也可以只说一个知识点，描述想讲的问题，或给我几页教材，我来设计。</p>
@@ -1113,15 +1126,16 @@ function make(id,ideas=false,sample=''){
  $('#voice-mode').onchange=e=>{voiceMode=e.target.value;recommend()};
  $('#style').onchange=e=>{selected=e.target.value;selectedSample='';fixed=!!selected;recommend()};
  $('#deliver').onchange=e=>{lastChoice=e.target.value;recommend()};
+ if(remarks.trim()||level.trim()||major.trim()||voiceMode!=='自动匹配'||lastChoice!=='先看分镜，再做视频和可编辑 PPT')$('#more').open=true;
  recommend();form.showModal();form.scrollTop=0
 }
 async function take(){
  const s=byStyle.get(selected),c=variants(s).find(c=>c.id===selectedSample),out=$('#outbox'),hint=$('#hint'),idea=topic.trim()||remarks.trim();
  const specific=level.trim()?level.trim():'大学本科';
- const text=['请使用 $multisubject-lesson-video 帮我备课。',fixed?'我想用「'+s.name+'」（'+s.id+'）的方式'+(c?'，参考'+figLabel(c)+'《'+c.title+'》〔'+c.id+'〕':'')+'。':(idea?'请按我的主题推荐合适的讲法，简要说明原因。':''),
- topic.trim()?'我的想法是“'+topic.trim()+'”。':idea?'请从我提供的内容设计课题。':'今天还没想好要讲什么，请推荐三个具体的课题，每个配一个值得看动画的瞬间，等我选。',
+ const text=['请使用 $multisubject-lesson-video 帮我备课。',fixed?'我选了「'+s.name+'」（'+s.id+'）的画风和表演方式'+(c?'，参考'+figLabel(c)+'《'+c.title+'》〔'+c.id+'〕':'')+'。':(idea?'请按我的主题推荐合适的讲法，简要说明原因。':''),
+ topic.trim()?'我的想法是“'+topic.trim()+'”。':idea?'请从我提供的内容设计课题。':fixed?'已有故事或课题就沿用，若还没给内容，只问我这次想讲什么。':'若对话中已有课题，请沿用原要求。尚未定题时，请推荐三个具体的课题，每个配一个值得看动画的瞬间，等我选。',
  major.trim()?'专业为'+major.trim()+'。':'',level.trim()?'授课对象为'+specific+'。':'除非我明确指定其他学段，否则按大学本科安排。',remarks.trim()?'教学范围和要求如下。\n'+remarks.trim():'',voiceMode!=='自动匹配'?'声音方面希望'+voiceMode+'。':'',
- '我从样片馆过来，无需重复打开网站。'+(idea&&fixed?'':'选定课题和讲法后，')+lastChoice+'。请用一个具体的镜头让学生先做判断，再看结果。'].filter(Boolean).join('\n');
+ '我从样片馆过来，无需重复打开网站。'+(idea&&fixed?'':'选定课题和讲法后，')+lastChoice+'。除非我另有要求，参考片只借画风和动作表演方式。请根据本次内容设计故事、走位、分镜和机位。'].filter(Boolean).join('\n');
  out.value=text;out.hidden=false;
  let ok=false;
  try{await navigator.clipboard.writeText(text);ok=true}catch{out.focus();out.select();try{ok=document.execCommand('copy')}catch{}}

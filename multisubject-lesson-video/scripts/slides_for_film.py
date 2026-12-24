@@ -1,7 +1,7 @@
 """Build a native editable teaching deck using an actual specialist MP4. No re-rendering."""
 from pathlib import Path
 import argparse, json, os, shutil, subprocess, sys
-from teacher_site import project,deploy
+from teacher_site import deploy
 
 def companion(argv):
     ap=argparse.ArgumentParser(description='从专项成片和分镜创建可编辑课件，输出到新目录')
@@ -23,8 +23,8 @@ def companion(argv):
         spans=[t for t in axis if isinstance(t,dict) and t.get('kind','scene')=='scene' and {'start','end'}<=t.keys()]
         if len(spans)!=len(lesson['scenes']):raise ValueError('时间轴的讲解镜头数和分镜不一致。')
     if out.exists():raise FileExistsError('请用尚未创建的新目录，保留已修改过的课件。')
-    home=project()
-    wk=home/'工作台' if home else deploy().parent
+    # Use the packaged engine even when another studio is registered locally.
+    wk=deploy().parent
     # A named specialist must never inherit the generic editor's fixed cover crop.
     lesson['style']='specialist'
     out.mkdir(parents=True,exist_ok=False)

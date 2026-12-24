@@ -1,82 +1,82 @@
 {
-  "sha256": "e699f18d431191d4b67c8ad421e00615f58a65b2db8a2c898eef78702c0c0f53",
+  "sha256": "6ddf132b52ace0de13b9025fbc3508f1af39c7c2c3a377a56d828fcec7d738a7",
   "specialists": {
     "00": {
       "skill": "ky-teacher-voice",
       "capabilities": "按教学动作整句试读、口播盲听、术语读法、中英对话、讲稿录音单与多轨混音。 可检查连读、剪停顿，保留整段试音的相邻句子。",
       "limits": "包内不含大模型、真人音色或可随用的背景音乐。无音源时保留录音单与无声版。",
       "dependencies": "建议 Python 3.10–3.12，录音单只需标准库。CPU 混音需 numpy、scipy、soundfile 与 libsndfile。可选神经配音另需空闲 CUDA、匹配的 torch、qwen-tts、transformers、accelerate 和本地完整 Qwen3-TTS 12Hz 1.7B CustomVoice。包内无权重及音频。",
-      "files": 19
+      "files": 20
     },
     "01": {
       "skill": "ky-stick-action",
       "capabilities": "断点前的暂停、查询与改写对照，复数旋转、取栈、越界、跨步，以及等权地图的搜索和回溯。",
       "limits": "《断点》仅含已编导的动作分支，循环故事有固定数据范围，追逐支持连通等权网格。换算法要重做动作规则、冲突和验证。",
       "dependencies": "Python 3.10+（实测 3.12），NumPy、skia-python、imageio-ffmpeg 提供的 FFmpeg / libx264，本机数学符号字体如 Cambria Math、Georgia 或 DejaVu Serif。详见 scripts/requirements.txt。CPU 单编码线程，无 GPU 与模型依赖。 复审版另用 Pillow、FFmpeg 和 FFprobe。",
-      "files": 51
+      "files": 53
     },
     "02": {
       "skill": "ky-art-story",
       "capabilities": "局部取证、情绪剪辑、同色对照、图像线索、画中对白与开放图版分镜。",
       "limits": "图版可以保留。新作品须核对许可，按原图坐标重做镜头和证据，区分史料与演绎。",
       "dependencies": "Python、Pillow、NumPy、FFmpeg、中文字体。含大都会博物馆开放馆藏图版及出处。",
-      "files": 76
+      "files": 77
     },
     "03": {
       "skill": "ky-logic-mystery",
       "capabilities": "分赌本的分支与权重、抽样频率与偏差、无穷次取放的编号追踪、凭证量词与豁免，保留雪岭逻辑案例。",
       "limits": "奖金额、袋中球数、取球规则和豁免项各有限定，按所选案例先排演。全新规则需重做分镜与验算。",
       "dependencies": "分镜模式仅 Python 3.10+ 标准库。三维版另需 NumPy、Pillow、ModernGL、glcontext、支持 libx264 的 PyAV、OpenGL 3.3 与本机授权中文字体。Windows CPython 3.12 + Intel Iris Xe 验证，其他平台未实测。 潮汐站还需 Skia、NumPy、SciPy、Pillow、PyAV、soundfile、FFmpeg 和 ModernGL。",
-      "files": 98
+      "files": 99
     },
     "04": {
       "skill": "ky-math-motion",
       "capabilities": "函数的局部近似、相位、循环调度、三维投影、对称变换、谐波、积分、取中点及原傅里叶和雅可比场景。 含可改采样数的双轮投影、滑轨实验和循环调度。",
       "limits": "内置场景有变量范围。新证明、任意表达式和新情境须另编模型与镜头。",
       "dependencies": "新题优先 Node 18+ 与 scripts/shoot.cjs。离线网页仅需标准库，分镜检查用 @napi-rs/canvas，MP4 另需 FFmpeg。原有 Python 路径使用 NumPy、Skia、Pillow 和 imageio-ffmpeg。 新增数学场景需 Python、skia-python、NumPy、SciPy、Pillow、PyAV、soundfile 和 FFmpeg。",
-      "files": 63
+      "files": 64
     },
     "05": {
       "skill": "ky-code-mechanics",
       "capabilities": "表达式和事件传播、进位与双控电路、代码拼接和递归、时空采样。每个结论可从运行状态复核。",
       "limits": "不执行教师提交的任意代码。教学用指令、数值和电路范围见对应模型。离屏三维需要图形支持。",
       "dependencies": "Python、Pillow、NumPy、PyAV、FFmpeg，部分旧题使用 Numba。电路另需 ModernGL、glcontext、OpenGL 3.3。",
-      "files": 28
+      "files": 29
     },
     "06": {
       "skill": "ky-english-acting",
-      "capabilities": "经典短剧、简笔画、立体纸片、电视喜剧、绘本木偶、词义动作和英语绘画寓言。绘画寓言用英文独白、重复句式和角色的选择呈现隐喻。",
-      "limits": "en-01 至 en-05 各有三个双语无声场景。en-06 有一部英语有声双语样片，可建项、按时轴排字幕、封装并核验影片。新故事的原画、表演与声音须另行创作。",
-      "dependencies": "en-06 建项和排字幕使用 Python 3.10+ 标准库，封装与验片需 FFmpeg、FFprobe、libass、libx264 和字体。其余英语场景使用 Node.js、@napi-rs/canvas、FFmpeg 和中文字体。",
-      "files": 55
+      "capabilities": "经典短剧、简笔画、手绘演员与三维实景、电视喜剧、绘本木偶、词义动作和英语绘画寓言。绘画寓言用英文独白、重复句式和角色的选择呈现隐喻。",
+      "limits": "en-01 至 en-05 各有三个双语无声场景。en-06 有一部英语有声双语样片，可建项、按时轴排字幕、封装并核验影片。新故事的原画、表演与声音须另行创作。 en-02 馆藏仍为旧版，只有新创作默认使用三维引擎。人物默认为受光的手绘面，完整立体人物另建模。",
+      "dependencies": "en-06 建项和排字幕使用 Python 3.10+ 标准库，封装与验片需 FFmpeg、FFprobe、libass、libx264 和字体。其余英语场景使用 Node.js、@napi-rs/canvas、FFmpeg 和中文字体。 en-02 新作使用 Node、支持 WebGL2 的 Chromium 及随附锁文件指定的 Three.js、postprocessing、esbuild 与 playwright-core。依赖需本机提供，详见专项 production.md。",
+      "files": 71
     },
     "07": {
       "skill": "ky-cell-journey",
       "capabilities": "按十二种观察方法重建细胞结构、信号、视角、样本、位置和反应的可视化。",
       "limits": "内容仅适用于非实验性的概念教学。结构、比例和时间按模型示意。叶片穿行场景需要离屏图形能力。",
       "dependencies": "Python、Pillow、NumPy、Numba、FFmpeg。叶片长镜头另需 ModernGL、glcontext 和离屏 OpenGL 3.3。",
-      "files": 60
+      "files": 61
     },
     "08": {
       "skill": "ky-sports-motion",
       "capabilities": "花滑与舞步中的支撑和重心、跟拍与俯视对照的掩护、换防和传接。",
       "limits": "模拟教具仅解释空间和时序。不提供人体测量、成绩预测或个人运动处方。",
       "dependencies": "Python、Pillow、NumPy、FFmpeg。新版支持 CPU 路径。历史三维入口另需相应的 OpenGL 驱动。",
-      "files": 34
+      "files": 35
     },
     "09": {
       "skill": "ky-topology",
       "capabilities": "接收一句话、知识点、公式、可读教材范围或选题请求，由 Codex 设计不同的生活情境、预测实验与迁移题，保留教师选择。内置杯环同一张网格的内底抬升、把手展开、金珠探针和双色追踪，另有独立密封圈、球面网格。支持七种镜头、角度、倒放、伸缩强度、程序材质、光照、H.264 无声视频、离线交互页、网格导出、实算不变量、连续分离检查与 00 台词草案。",
       "limits": "内置三族几何的演示局限于完整闭曲面。新曲面须单独设计参数化、对应关系与检验。几何伸缩不模拟真实受力。常规检查不含非相邻面自交检测，需 --deep。单镜头输出为无声画面，正式配音、音乐和拟音交总控分派 00，字幕与最终合成需按实听另排。未安装、未合并，片库只引用认可的原样片。",
       "dependencies": "Python 3.12 实测，NumPy、SciPy。离线检查页需 WebGL 2。视频另需 ModernGL、glcontext、Pillow、imageio-ffmpeg 和 OpenGL 4.3。可选 --deep 使用 Windows x64 .NET Framework csc.exe，仅编译随包源码。依赖清单在 scripts/requirements.txt。",
-      "files": 17
+      "files": 18
     },
     "10": {
       "skill": "ky-visual-montage",
       "capabilities": "沿用已完成的镜头案例和设计作品集方法，展示从生活线索、试制失败到设计修正。",
       "limits": "新创意应改动设计约束与验证对象。案例 JSON 是具体现象的参数。",
       "dependencies": "选案用对话即可。渲染建议 Python 3.11–3.12、numpy、opencv-python-headless、带 libx264 的 FFmpeg（系统 PATH 或 imageio-ffmpeg）。已用 Python 3.12、NumPy 2.4.1、OpenCV 5.1.0、imageio-ffmpeg 0.8.2 验证，CPU 单线程，不需要 GPU。",
-      "files": 29
+      "files": 30
     }
   }
 }

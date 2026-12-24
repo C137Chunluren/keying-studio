@@ -10,6 +10,14 @@
 
 ![离线样片馆，火柴人调试课和同类换题入口](docs/样片馆.jpg)
 
+## 教师版 v7.3.0
+
+按片名、编号或手册序号选择喜欢的画风，再用自己的话说教学难点。48 种讲法各有选镜依据、制作工具与检查要点。新课按本次题目设计场景和动作，课堂提问及互动留在配套课件里。需要原题对照时，可以明确要求复拍。
+
+《追上那顶帽子》所属的英语立体场景短剧新增了手绘人物与 Three.js 三维环境的制作工具，支持场景受光、前后遮挡、景深和逐帧导出。制作这类镜头需要 Node.js、支持 WebGL2 的 Chromium 和项目依赖。馆藏样片仍保留原版。
+
+[查看新课制作方法](multisubject-lesson-video/references/original.md) · [查看版本与校验值](version.json)
+
 ## 第一次使用
 
 把下面这句话发给可以操作本机的 AI 助手即可。
@@ -81,5 +89,7 @@ python scripts/open_studio.py interactive --model slot --out 斜槽课堂.html
 ## 使用范围
 
 这是 AI 辅助的课堂创作与示范项目。样片、预置脚本和 AI 针对新题的创作有各自的适用条件。新题请核对定义、边界、教材来源和生成结果。不含大模型权重、私人音色、密钥或商业软件。工具页仅在点击链接或请求联网检测时访问外部站点。先遮住姓名和学号，不要将无关资料发给模型。
+
+英语三维工具采用 [Mr omi 的 Claude Animated Shorts](https://github.com/mromidev/claude-animated-shorts/tree/e3b817b6afc6cd413466d43f11ba31209e034bbf/templates/bridge) 中 7 个 MIT 许可的视觉模块。源码和许可全文保留在 `assets/specialists.zip` 内的 `ky-english-acting/screen/spatial/upstream/`，制作说明见同级的 `production.md`。
 
 片库“使用与来源”和各专项中的出处记录用于追溯作品。馆藏图像保留各机构的来源与许可说明，第三方工具、字体和素材遵守各自许可。本仓库未授予对第三方内容的额外权利。

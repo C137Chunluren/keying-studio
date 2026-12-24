@@ -2,6 +2,7 @@
 import argparse, hashlib, json, os, subprocess, sys, tempfile, webbrowser, zipfile
 import base64,re
 from pathlib import Path
+from functools import lru_cache
 from urllib.parse import urlencode
 SKILL=Path(__file__).resolve().parents[1]
 SITE=SKILL/'assets/课影工坊.html'
@@ -115,6 +116,59 @@ def coze_gallery():
     atomic(target,modified)
     if target.parent==library_home():atomic(marker,(digest+'\n').encode('ascii'))
     return target
+
+@lru_cache(maxsize=1)
+def manual_numbers():
+    """Match the offline gallery's manual order (mainSubject, firstPosition, ID)."""
+    html=SITE.read_bytes()
+    start=html.index(b'id="store">')+len(b'id="store">')
+    store=json.loads(html[start:html.index(b'</script>',start)])
+    subject={c['id']:c['subject'] for c in store['clips']}
+    positions={cid:index for index,cid in enumerate(store['order'])}
+    subjects={name:index for index,name in enumerate(store['subjects'])}
+    lead={cid:r['lead'] for r in store['programme'] for cid in r['members']}
+    def order(m):
+        variants=[c['id'] for c in m['examples'] if c['id'] in subject]
+        main=subject[variants[0]] if variants else m['group']
+        first=min((positions[k] for k in variants if subject[k]==main),default=100000)
+        return subjects.get(main,-1),first,m['id']
+    return {str(i).zfill(2):(m['id'],lead[m['examples'][0]['id']] if m['examples'] else m['id'])
+            for i,m in enumerate(sorted(store['styles'],key=order),1)}
+
+
+
+def reference_movie(clip_id):
+    """Extract only this reference from the teacher package. Never execute gallery JavaScript."""
+    if not re.fullmatch('[a-z0-9-]+',clip_id):
+        raise ValueError('内置样片编号无效。')
+    html=SITE.read_bytes()
+    start=html.index(b'id="store">')+len(b'id="store">')
+    meta=next((c for c in json.loads(html[start:html.index(b'</script>',start)])['clips']
+               if c['id']==clip_id),None)
+    if not meta:raise ValueError('样片目录缺少 '+clip_id)
+    def sources():
+        yield html,b'"'
+        for name in re.findall(rb'<script src="(media-[0-9]+\.js)"></script>',html):
+            path=SITE.parent/name.decode('ascii')
+            if path.is_file():yield path.read_bytes(),b'\\"'
+    for raw,quote in sources():
+        tag=b'id='+quote+b'film-'+clip_id.encode('ascii')+quote+b'>'
+        pos=raw.find(tag)
+        if pos<0:continue
+        pos+=len(tag)
+        end=raw.find(b'</script>',pos)
+        if end<0:raise ValueError('样片数据不完整。')
+        video=base64.b64decode(raw[pos:end].strip(),validate=True)
+        if len(video)<12 or video[4:8]!=b'ftyp':raise ValueError('样片格式异常。')
+        root=resource_home()
+        out=root/'样片参考'/(clip_id+'-'+hashlib.sha256(video).hexdigest()[:12]+'.mp4')
+        if not out.resolve().is_relative_to(root.resolve()):raise ValueError('样片路径无效。')
+        atomic(out,video)
+        return dict(id=clip_id,file=str(out),seconds=meta['dur'],excerpt=meta['excerpt'],
+                    voiced=meta['voiced'],source='内置样片馆')
+    raise ValueError('未找到 '+clip_id+' 的影片，请检查教师包内的 media 分片。')
+
+
 
 def supply_previews(folder):
     data=folder/'工作台/data'

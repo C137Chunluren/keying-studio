@@ -1,5 +1,7 @@
 """Small, offline regression suite. Run from the repository with Python 3.10+."""
 import base64
+from contextlib import redirect_stdout
+import io
 import hashlib
 import json
 from pathlib import Path
@@ -34,6 +36,67 @@ class TeachingTests(unittest.TestCase):
                 with self.subTest(clip=c[key]):
                     _, method, found = specialists.choose(c[key], rows=self.routes, methods=self.methods)
                     self.assertEqual((method["id"], found["id"]), (c["sid"], c["id"]))
+
+    def route(self, *args):
+        stream = io.StringIO()
+        with redirect_stdout(stream):
+            self.assertEqual(specialists.route([*args, "--describe"]), 0)
+        return json.loads(stream.getvalue())
+
+    def test_original_lesson_all_methods(self):
+        topic = "从本课材料里的反例找出直觉出错的那一步"
+        for row in self.methods:
+            with self.subTest(method=row["id"]):
+                result = self.route("--style", row["id"], "--topic", topic)
+                self.assertEqual((result["mode"],result["method"],result["topic"]),
+                                 ("original",row["id"],topic))
+                self.assertTrue(Path(result["guideForMethod"]).is_file())
+                self.assertTrue(result["lessonMethod"] and result["proof"])
+                self.assertTrue({"clip","title","example","examples","ideas","variables","question"}.isdisjoint(result))
+                for case in row["examples"]:
+                    self.assertNotIn(case["prompt"], str(result))
+                    self.assertNotIn(case["question"], str(result))
+
+    def test_style_without_inheriting_a_plot(self):
+        for key, topic, avoid in [
+            ("en-02", "跑团要用英语确认走散后在哪里会合", ("码头", "渡轮", "行李箱")),
+            ("en-03", "排练时怎样礼貌打断别人，先征得发言机会？", ("奶油", "甜品店", "店员")),
+            ("math-08", "球与一个平面相交，截面如何改变？", ("螺线", "红点", "振幅")),
+        ]:
+            with self.subTest(key=key):
+                name = specialists.choose(key)[-1]["title"]
+                ref = self.route("--clip", name)
+                self.assertEqual(ref["title"], name)
+                style = self.route("--style", key)
+                self.assertEqual(style["mode"], "style")
+                new = self.route("--clip", name, "--topic", topic, "--voice")
+                self.assertEqual(new["reference"]["id"], key)
+                self.assertEqual(new["topic"], topic)
+                self.assertIn("voice", new)
+                for word in avoid:
+                    self.assertNotIn(word, str(new))
+                    self.assertNotIn(word, str(style))
+
+    def test_teacher_requests(self):
+        for text, expected in [
+            ("我喜欢《多出来的奶油》的画风，学生不太会表达不同意见，怎么演？", "en-03"),
+            ("用《行李箱先度假了》的方式教英语口语，练习请人指路。", "en-02"),
+            ("借《螺线的三张影子》的画风讲两条异面直线", "math-08"),
+            ("我班学生总把侧面看和俯视看到的图弄混，你觉得怎么讲更直观？", "math-08"),
+            ("学生只会说 yes，想练英语口语中委婉接话，推荐一种动画风格", "en-03"),
+            ("用立体英语短剧在博物馆问路和指路", "en-02"),
+        ]:
+            with self.subTest(topic=text):
+                result = self.route("--topic", text)["suggestions"][0]
+                self.assertEqual((result["method"], result["topic"]), (expected, text))
+                self.assertFalse(result["sample"])
+                self.assertNotIn("pick", result)
+
+    def test_variant_is_reference_only_with_new_topic(self):
+        self.assertEqual(self.route("--style","en-03","--case","B")["clip"], "en-03-b")
+        new = self.route("--style","en-03","--case","B","--topic","在宿舍协商值日")
+        self.assertEqual(new["reference"]["id"],"en-03-b")
+        self.assertNotIn("Would you mind", str(new))
 
     def test_english_lessons(self):
         cues = specialists.read("soundbook.json")["films"]

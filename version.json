@@ -1,0 +1,15 @@
+{
+  "version": "7.3.0",
+  "teacher": {
+    "url": "https://github.com/C137Chunluren/keying-studio/releases/download/v7.3.0/multisubject-lesson-video.zip",
+    "bytes": 199033034,
+    "sha256": "1128b215b99e86e7e73395c611cda0793730d2b6de1256d141ed93dddd4b35d5"
+  },
+  "specialists": {
+    "count": 11,
+    "files": 557,
+    "sha256": "6ddf132b52ace0de13b9025fbc3508f1af39c7c2c3a377a56d828fcec7d738a7"
+  },
+  "methods": 48,
+  "sampleClips": 105
+}

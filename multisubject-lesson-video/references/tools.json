@@ -1,0 +1,228 @@
+{
+  "math-03": [
+    "scripts/ink.py",
+    "scripts/motion.py",
+    "scripts/contacts.py",
+    "scripts/plane.py"
+  ],
+  "math-12": [
+    "scripts/axis.py",
+    "scripts/ink.py",
+    "scripts/motion.py"
+  ],
+  "code-04": [
+    "scripts/ink.py",
+    "scripts/motion.py",
+    "scripts/contacts.py",
+    "scripts/execution.py"
+  ],
+  "art-04": [
+    "scripts/effects.py",
+    "scripts/register.py"
+  ],
+  "art-02": [
+    "scripts/effects.py",
+    "scripts/register.py"
+  ],
+  "art-01": [
+    "scripts/effects.py",
+    "scripts/register.py"
+  ],
+  "art-03": [
+    "scripts/effects.py",
+    "scripts/register.py",
+    "scripts/pigment.py"
+  ],
+  "gallery-01": [
+    "scripts/effects.py",
+    "scripts/register.py",
+    "scripts/players.py"
+  ],
+  "math-02": [
+    "scripts/camera.py",
+    "scripts/props.py",
+    "scripts/timing.py"
+  ],
+  "math-05": [
+    "scripts/camera.py",
+    "scripts/props.py",
+    "scripts/timing.py"
+  ],
+  "math-16": [
+    "scripts/camera.py",
+    "scripts/props.py",
+    "scripts/timing.py"
+  ],
+  "math-07": [
+    "scripts/camera.py",
+    "scripts/props.py",
+    "scripts/timing.py"
+  ],
+  "math-04": [
+    "scripts/stage.cjs",
+    "scripts/shoot.cjs"
+  ],
+  "math-08": [
+    "scripts/stage.cjs",
+    "scripts/shoot.cjs"
+  ],
+  "math-13": [
+    "scripts/stage.cjs",
+    "scripts/shoot.cjs"
+  ],
+  "math-15": [
+    "scripts/stage.cjs",
+    "scripts/shoot.cjs"
+  ],
+  "math-01": [
+    "scripts/stage.cjs",
+    "scripts/shoot.cjs"
+  ],
+  "math-14": [
+    "scripts/stage.cjs",
+    "scripts/shoot.cjs"
+  ],
+  "math-09": [
+    "scripts/stage.cjs",
+    "scripts/shoot.cjs"
+  ],
+  "math-06": [
+    "scripts/stage.cjs",
+    "scripts/shoot.cjs"
+  ],
+  "code-03": [
+    "scripts/draw.py",
+    "scripts/geometry.py",
+    "scripts/blocks.py"
+  ],
+  "code-01": [
+    "scripts/draw.py",
+    "scripts/geometry.py",
+    "scripts/links.py"
+  ],
+  "code-02": [
+    "scripts/draw.py",
+    "scripts/geometry.py",
+    "scripts/gates.py"
+  ],
+  "code-05": [
+    "scripts/draw.py",
+    "scripts/geometry.py"
+  ],
+  "math-11": [
+    "scripts/quantity.cjs",
+    "scripts/draw.cjs",
+    "scripts/lens.cjs"
+  ],
+  "en-06": [
+    "fable/scripts/blocking.py",
+    "fable/scripts/fable.py"
+  ],
+  "en-01": [
+    "scripts/draw.cjs",
+    "scripts/motion.cjs",
+    "scripts/hands.cjs",
+    "scripts/lens.cjs",
+    "scripts/ink.cjs"
+  ],
+  "en-02": [
+    "screen/spatial/stage.ts",
+    "screen/spatial/production.md",
+    "screen/spatial/frames.cjs"
+  ],
+  "en-03": [
+    "screen/scripts/en03.cjs"
+  ],
+  "en-04": [
+    "screen/scripts/en04.cjs"
+  ],
+  "en-05": [
+    "screen/scripts/paper-motion.cjs"
+  ],
+  "bio-05": [
+    "scripts/engine.py",
+    "scripts/soft.py",
+    "scripts/act05.py"
+  ],
+  "bio-07": [
+    "scripts/engine.py",
+    "scripts/soft.py",
+    "scripts/act07.py"
+  ],
+  "bio-09": [
+    "scripts/engine.py",
+    "scripts/soft.py",
+    "scripts/act09.py"
+  ],
+  "bio-01": [
+    "scripts/engine.py",
+    "scripts/soft.py",
+    "scripts/act01.py"
+  ],
+  "bio-08": [
+    "scripts/engine.py",
+    "scripts/soft.py",
+    "scripts/act08.py"
+  ],
+  "bio-06": [
+    "scripts/engine.py",
+    "scripts/soft.py",
+    "scripts/act06.py"
+  ],
+  "bio-04": [
+    "scripts/engine.py",
+    "scripts/soft.py",
+    "scripts/act04.py"
+  ],
+  "bio-10": [
+    "scripts/engine.py",
+    "scripts/soft.py",
+    "scripts/act10.py"
+  ],
+  "bio-03": [
+    "scripts/engine.py",
+    "scripts/soft.py",
+    "scripts/act03.py"
+  ],
+  "bio-12": [
+    "scripts/engine.py",
+    "scripts/soft.py",
+    "scripts/act12.py"
+  ],
+  "bio-02": [
+    "scripts/engine.py",
+    "scripts/soft.py",
+    "scripts/act02.py"
+  ],
+  "bio-11": [
+    "scripts/engine.py",
+    "scripts/soft.py",
+    "scripts/act11.py"
+  ],
+  "sport-01": [
+    "scripts/doll.py",
+    "scripts/motion.py",
+    "scripts/axis.py"
+  ],
+  "sport-02": [
+    "scripts/doll.py",
+    "scripts/motion.py",
+    "scripts/axis.py",
+    "scripts/court.py"
+  ],
+  "math-10": [
+    "scripts/camera.py",
+    "scripts/verify.py",
+    "scripts/surface.py"
+  ],
+  "art-06": [
+    "scripts/materials.py",
+    "scripts/light.py",
+    "scripts/folio.py"
+  ],
+  "art-05": [
+    "scripts/materials.py",
+    "scripts/light.py",
+    "scripts/cue.py"
+  ]
+}
