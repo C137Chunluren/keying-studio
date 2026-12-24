@@ -1,6 +1,6 @@
 """Offline preview entry. Only standard library modules, no server or downloads."""
 import argparse, hashlib, json, os, subprocess, sys, tempfile, webbrowser, zipfile
-import base64,re
+import base64,re,shutil
 from pathlib import Path
 from functools import lru_cache
 from urllib.parse import urlencode
@@ -75,11 +75,51 @@ def shortcut(target):
     buf=ct.create_unicode_buffer(32768)
     if ct.windll.shell32.SHGetFolderPathW(None,0x10,None,0,buf)==0 and buf.value and Path(buf.value).is_dir():
         return shell_link(Path(buf.value)/link.name,target)
+
+INTRO=SITE.parent/'放映厅'
+SCENE_FILES=('dial.webp','owl.webp','sea.webp','port.webp','guide-wide.webp','guide-tall.webp',
+             'landscape.mp4','vertical.mp4','world.m4a','three.min.js','three.LICENSE.txt')
+
+def intro_files():
+    """A missing optional cinema must never prevent opening the teaching materials."""
+    paths=[Path('index.html'),Path('world.js'),*(Path('scene')/name for name in SCENE_FILES)]
+    try:
+        return {rel:hashlib.sha256((INTRO/rel).read_bytes()).digest() for rel in paths}
+    except OSError:
+        return {}
+
+def copy_intro(folder,files):
+    """Publish a complete sibling directory without overwriting other local files."""
+    try:
+        if not folder.exists():
+            with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
+                stage=Path(tmp)/'cinema'
+                (stage/'scene').mkdir(parents=True)
+                for rel in files:
+                    shutil.copyfile(INTRO/rel,stage/rel)
+                stage.rename(folder)
+        for rel,digest in files.items():
+            file=folder/rel
+            if file.resolve()!=file or hashlib.sha256(file.read_bytes()).digest()!=digest:
+                return None
+        return folder/'index.html'
+    except OSError:
+        return None
+
 def install():
+    return install_library()[0]
+
+def install_library():
     if not SITE.is_file():raise FileNotFoundError('缺少内置的课影工坊.html，请使用完整 Skill 包。')
     path=library_home()
+    files=intro_files()
+    intro=None
     try:
         raw=gallery_bytes()
+        if files:
+            # Relative links stay portable, even when a customized gallery requires a subfolder.
+            folder='放映厅-'+hashlib.sha256(b''.join(files.values())).hexdigest()[:12]
+            raw=raw.replace('href="放映厅/index.html"'.encode(),f'href="{folder}/index.html"'.encode(),1)
         digest=hashlib.sha256(raw).hexdigest()
         target=path/SITE.name;marker=data_home()/'site.sha256'
         # Leave an unrelated or user-customized HTML untouched.
@@ -87,13 +127,20 @@ def install():
             known=marker.read_text(encoding='ascii').strip() if marker.is_file() else ''
             if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() not in (known,digest):
                 target=path/'内置片库'/digest[:16]/SITE.name
+        if files:
+            target.parent.mkdir(parents=True,exist_ok=True)
+            intro=copy_intro(target.parent/folder,files)
+        if not intro:
+            raw=re.sub('href="放映厅(?:-[0-9a-f]+)?/index.html"'.encode(),b'',raw,count=1)
+            digest=hashlib.sha256(raw).hexdigest()
         atomic(target,raw)
         if target.parent==path:atomic(marker,(digest+'\n').encode('ascii'))
     except (OSError,UnicodeError):
-        return SITE
+        return SITE,(INTRO/'index.html' if files else None)
     try:shortcut(target)
     except (OSError,ImportError,AttributeError):pass
-    return target
+    return target,intro
+
 def coze_gallery():
     """Keep the Coze return path separate from the Codex gallery and desktop shortcut."""
     raw=gallery_bytes()

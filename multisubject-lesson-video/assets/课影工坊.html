@@ -593,7 +593,7 @@ dialog[open]{animation:arrive .18s ease-out}
  </section>
  <noscript>请将这份 HTML 保存到电脑，用 Edge 或 Chrome 打开，并允许浏览器运行页面脚本。</noscript>
 </main>
-<footer class="wrap"><span>课影工坊　 ·　教师样片馆</span><div id="footer"></div></footer>
+<footer class="wrap"><span>课影工坊　 ·　教师样片馆</span><a id="replay" href="放映厅/index.html" target="_top" hidden>重看开场</a><div id="footer"></div></footer>
 <dialog id="trial" aria-labelledby="trial-title"></dialog>
 <dialog id="film" aria-labelledby="film-title"></dialog>
 <dialog id="form" aria-labelledby="form-title"></dialog>
@@ -669,6 +669,10 @@ const ico=(k,n=18,fill=false)=>`<svg aria-hidden="true" width="${n}" height="${n
 const duration=s=>[Math.floor(Math.round(s)/60),Math.round(s)%60].map(n=>('0'+n).padStart(2,'0').slice(-2)).join(':');
 const close=()=>`<button data-a="close" class="round close" aria-label="关闭">${ico('close',22)}</button>`;
 function notify(s){const el=$('#toast');el.hidden=false;el.textContent=s;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,3200)}
+// The single-file gallery can also travel without its companion cinema.
+const replay=$('#replay'), cover=new Image();
+cover.onload=()=>{replay.hidden=false};
+if(replay.hasAttribute('href'))cover.src=new URL('scene/port.webp',replay.href).href;
 function top(){
  nav.innerHTML=Object.entries(pages).map(([k,name])=>`<button data-a="nav" data-id="${k}" ${page===k?'aria-current="page"':''}>${name}${k==='saved'&&likes.size?' <span class="markCount">'+likes.size+'</span>':''}</button>`).join('');
  nav.insertAdjacentHTML('beforeend','<button class="labtag" data-panel="lab">理科互动</button><button data-panel="device">设备助手</button>');
