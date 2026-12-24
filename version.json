@@ -1,9 +1,9 @@
 {
-  "version": "7.4.0",
+  "version": "7.5.0",
   "teacher": {
-    "url": "https://github.com/C137Chunluren/keying-studio/releases/download/v7.4.0/multisubject-lesson-video.zip",
-    "bytes": 231718373,
-    "sha256": "dd0e7482b06183f4fbc2088a3bbef604bfe822e61493d82f30145305d9eef7fd"
+    "url": "https://github.com/C137Chunluren/keying-studio/releases/download/v7.5.0/multisubject-lesson-video.zip",
+    "bytes": 242551512,
+    "sha256": "6ea6a697801e6569224244ecec7a4258276406520359d4e5d654227e61dbbbae"
   },
   "specialists": {
     "count": 11,
@@ -11,5 +11,9 @@
     "sha256": "6ddf132b52ace0de13b9025fbc3508f1af39c7c2c3a377a56d828fcec7d738a7"
   },
   "methods": 48,
-  "sampleClips": 105
+  "sampleClips": 105,
+  "interactive": {
+    "models": 6,
+    "goals": 15
+  }
 }

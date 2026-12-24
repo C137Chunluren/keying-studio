@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>圆锥摆 · 课影工坊</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fffdf8f7;--ink:#1b1e20;--accent:#df4418;--bar:#171c21;--edge:3.4vw;--head:clamp(54px,8.4vh,85px);--foot:clamp(85px,12vh,138px)}
+body{margin:0;color:var(--ink);background:#292522;font:clamp(14px,1.05vw,20px)/1.7 "Microsoft YaHei","PingFang SC",sans-serif}
+header,footer,main,header strong{display:flex;align-items:center}
+header{padding:0 var(--edge);gap:1.25em;background:var(--bar);color:#e7e7e7;height:var(--head)}
+header strong{font-size:1.4em;color:white;gap:.44em}
+header strong:before{content:'▶';font:.92em/1 Arial;border-radius:.42em;background:#f45522;width:1.6em;height:1.6em;display:grid;place-content:center;text-indent:2px}
+header strong:after{content:'';height:1em;width:1px;background:#ffffff52;margin-left:.5em}
+main{height:calc(100dvh - var(--foot) - var(--head));min-height:485px;position:relative;isolation:isolate}
+#room{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
+article{margin-left:var(--edge);width:30%;max-height:92%;overflow:auto;scrollbar-width:thin;padding:clamp(19px,2vw,44px);border-radius:18px;background:var(--paper);box-shadow:0 10px 35px #18130a25;backdrop-filter:blur(20px);color:#54504b}
+b{font-size:.91em}
+b:before{content:'';display:inline-block;vertical-align:middle;margin-right:.75em;background:#f34e1e;border-radius:2px;width:.42em;height:1em}
+h1{font-size:clamp(28px,2.55vw,56px);line-height:1.32;letter-spacing:-.035em;color:var(--ink);margin:.51em 0 .4em}
+section{display:grid;grid-template-columns:1fr 1fr;margin-top:1.35em;border-top:1px solid #35292228;padding-top:1.35em;font-size:.9em}
+section div+div{border-left:1px solid #35292228;padding-left:1.3em}
+section strong{font:650 1.8em/1.2 'Segoe UI',sans-serif;letter-spacing:-.025em;display:block;color:var(--ink);margin-top:.27em}
+section div:first-child strong{color:var(--accent)}
+details{margin-top:1.3em}
+summary{display:inline-block;cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{display:block;margin-bottom:.7em}
+small{display:block;margin-top:1.45em;color:#6b645d;font-size:.88em}
+.stage{width:66.6%;height:100%}canvas{width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+footer{padding:.6em var(--edge);min-height:var(--foot);gap:2vw;background:#faf7f1}
+button{padding:.6em 1.3em;border:1px solid #302d282c;border-radius:9px;font:inherit;font-weight:600;background:none;cursor:pointer}
+button:hover{background:#ece4da}
+#play{background:var(--accent);color:#fff}
+#play:hover{background:#bd3212}
+label{flex:1;min-width:0;font-weight:600}
+output{color:var(--accent);font-variant-numeric:tabular-nums}
+input{display:block;width:100%;margin:.4em 0 0;accent-color:var(--accent);cursor:pointer}
+@media(max-width:1050px){article{width:35%}.stage{width:61.6%}section div+div{padding-left:.62em}section strong{font-size:1.48em}}
+@media(max-width:770px){
+ header{font-size:13px;height:56px}
+ body{background:#faf7f1;min-height:100dvh;display:flex;flex-direction:column}main{display:flex;flex:1;flex-direction:column;height:auto;min-height:0}
+ article,canvas{display:block;width:100%}
+ article{border-radius:0;margin:0;padding:13px var(--edge);max-height:none;background:#fffaf3;line-height:1.5;font-size:13px}
+ h1{font-size:clamp(20px,5.6vw,26px);margin:.34em 0}h1 br{display:none}
+ section{margin:.75em 0 0;padding:.65em 0 0}
+ section strong{display:inline;margin-left:.6em;font-size:1.14em}
+ small{margin-top:.58em;font-size:.9em}details{margin-top:.6em}
+ .stage{width:100%;height:auto;position:relative;flex:1 0 300px}canvas{position:absolute;inset:0}
+ #room{inset:0;object-position:56% center}
+ footer{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px 12px;font-size:13px}
+ button{padding:6px 12px}
+ label{grid-row:1/3}label:first-of-type{grid-column:2}label+label{grid-column:3}
+}
+
+.timer{display:flex;gap:.8em;align-items:center;border-block:1px solid #57493736;padding:.85em 0;margin-top:1.25em;font-size:.88em}
+.timer button{color:#792b10;background:#ffefe3;border-color:#e7a58a;white-space:nowrap;padding:.6em .86em}
+.timer output{font-variant-numeric:tabular-nums}
+.timer button:hover{background:#ffdac2}
+@media(max-width:770px){.timer{font-size:12px;margin-top:.65em;padding:.6em 0}}
+</style></head>
+<body><header><strong>课影工坊</strong>理科互动　 /　圆锥摆</header>
+<main>
+<article><b>大学物理　 /　匀速圆周运动</b>
+<h1>摆线抬得越高，<br>转一圈越快吗？</h1>
+给铜球计时三圈，用总时间验证周期。增大夹角后再测一次。拖动装置可换视角。
+<section><div>周期 T<strong id="period"></strong></div><div>轨道半径 r<strong id="radius"></strong></div></section>
+<div class="timer"><button id="gate">计时三圈</button><output id="lap" aria-live="off">模拟计时　0.000 s</output></div>
+<details><summary>推导周期公式　↗</summary>绳张力的竖直分量平衡重力，水平分量提供向心力。消去张力后，ω² = g / (L cos θ)，周期 T = 2π / ω。摆长不变时，夹角越大，周期越短。</details>
+<small>假设摆球为质点、轻绳不可伸长，忽略空气阻力。L 量至球心。各组参数显示相应的稳态运动，换参数时忽略过渡过程。</small></article>
+<div class="stage"><!-- KEYING_LAB_ROOM --><canvas id="lab" aria-label="可旋转的圆锥摆实验架" tabindex="0"></canvas></div></main>
+<footer><button id="play">暂停</button><button id="reset">复位</button>
+<label>夹角 θ　<output id="angleV"></output><input type="range" id="angle" min="8" max="58" value="37"></label>
+<label>摆长 L　<output id="lengthV"></output><input type="range" id="rod" min="0.3" max="0.75" step="0.01" value="0.62"></label></footer>
+<!-- KEYING_WORKBENCH -->
+<script>
+'use strict';
+const $=id=>document.getElementById(id),D=Math.PI/180;
+const canvas=$('lab');
+let rig,arm,wire,bob,track;
+try{rig=new LabStudio(canvas)}catch(e){canvas.outerHTML='<p>需要启用 WebGL 才能操作三维实验架。</p>';throw e}
+const pivot=.95;
+// Sealed walnut base, with grain running along the length of the board.
+const panel=document.createElement('canvas');panel.width=1024;panel.height=512;
+const ctx=panel.getContext('2d'),image=ctx.createImageData(1024,512);
+let seed=73;
+function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+for(let y=0;y<512;y++){
+ const variation=noise()*9;
+ for(let x=0;x<1024;x++){
+  const distance=Math.hypot((x-684)*.35,y-170),u=y+5*Math.sin(x*.008+y*.015)+6*Math.sin(y*.01)+21*Math.exp(-distance*.016);
+  const n=variation+noise()*14+Math.sin(u*.35)*8+Math.cos(u*2.4)*5+Math.sin(u*.1)*4-24*Math.pow(Math.abs(Math.sin(u*.18)),11);
+  image.data.set([104+n,56+n*.8,28+n*.6,255],(y*1024+x)*4)
+ }
+}
+ctx.putImageData(image,0,0);
+const walnut=new THREE.CanvasTexture(panel);walnut.colorSpace=THREE.SRGBColorSpace;
+rig.box(rig.rig,[-.10,0,.019],[1.32,1.08,.038],new THREE.MeshStandardMaterial({map:walnut,roughness:.87,envMapIntensity:.29,color:0xd6b899}),.009);
+rig.box(rig.rig,[-.61,0,.07],[.18,.42,.064],'graphite',.012);
+for(const y of [-.16,.16])rig.rod(rig.rig,[-.61,y,.099],[-.61,y,.112],.022,'chrome',6);
+rig.rod(rig.rig,[-.61,0,.08],[-.61,0,1.07],.021,'chrome');
+rig.rod(rig.rig,[-.61,0,.09],[-.61,0,.23],.038,'steel');
+rig.box(rig.rig,[-.61,0,1.015],[.095,.084,.086],'graphite',.009);
+rig.rod(rig.rig,[-.61,-.039,1.015],[-.61,-.094,1.015],.02,'brass',8);
+rig.rod(rig.rig,[-.702,0,1.016],[.04,0,1.016],.016,'steel');
+rig.rod(rig.rig,[0,0,1.039],[0,0,pivot],.024,'brass');
+rig.ball(rig.rig,[0,0,pivot],.018,'graphite');
+for(const z of [.127,.202,.236,.978,1.055])rig.rod(rig.rig,[-.61,0,z],[-.61,0,z+.008],.036,'brass');
+for(const y of [-.432,.432])for(const x of [-.677,.475]){
+ rig.rod(rig.rig,[x,y,.037],[x,y,.041],.014,'brass');
+ rig.box(rig.rig,[x,y,.041],[.018,.003,.001],'graphite')
+}
+arm=rig.group(rig.rig,[0,0,pivot]);
+wire=rig.box(arm,[0,0,-.5],[.006,.006,1],new THREE.MeshStandardMaterial({color:0xf6d492,roughness:.75,emissive:0x633a10}));
+bob=rig.ball(arm,[0,0,0],.054,'brass');
+track=rig.mesh(rig.rig,new THREE.TorusGeometry(1,.004,8,160),'paint');
+let phase=.45,yaw=-64,pitch=16,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t0=0,frame=0;
+let watch=null;
+function measure(dt,omega){
+ if(!watch||watch.done){phase+=omega*dt;return}
+ const remaining=6*Math.PI-(phase-watch.start);
+ const step=Math.min(dt,remaining/omega);
+ phase+=omega*step;watch.elapsed+=step;
+ const total=watch.elapsed.toFixed(3)+' s';
+ if(remaining<=dt*omega+1e-10){
+  watch.done=true;playing=false;
+  $('lap').textContent='3 圈共 '+total+'　平均 '+(watch.elapsed/3).toFixed(3)+' s';
+  $('gate').textContent='再测一次'
+ }else $('lap').textContent=Math.floor((phase-watch.start)/(2*Math.PI))+' / 3 圈　'+total
+}
+function cancelWatch(){
+ watch=null;$('gate').textContent='计时三圈';$('lap').textContent='模拟计时　0.000 s'
+}
+$('gate').onclick=()=>{
+ if(watch&&!watch.done){cancelWatch();return}
+ watch={start:phase,elapsed:0,done:false};playing=true;
+ $('gate').textContent='取消计时';$('lap').textContent='0 / 3 圈　0.000 s';draw()
+};
+function draw(t){
+ cancelAnimationFrame(frame);frame=0;
+ const L=+$('rod').value,a=+$('angle').value*D,r=L*Math.sin(a),h=L*Math.cos(a),omega=Math.sqrt(9.81/h);
+ if(t&&t0&&playing)measure(Math.min(.08,(t-t0)/1000),omega);
+ t0=t||0;
+ arm.rotation.z=phase;wire.rotation.y=-a;wire.scale.z=L;wire.position.set(r/2,0,-h/2);bob.position.set(r,0,-h);
+ track.castShadow=false;track.scale.set(r,r,1);track.position.z=pivot-h;
+ $('period').textContent=(2*Math.PI/omega).toFixed(3)+' s';$('radius').textContent=r.toFixed(3)+' m';
+ $('angleV').textContent=$('angle').value+'°';$('lengthV').textContent=L.toFixed(2)+' m';$('play').textContent=playing?'暂停':'播放';
+ const width=canvas.clientWidth,height=canvas.clientHeight;
+ rig.cameraAt({width,height,scale:Math.min(width/1.86,height/1.8),yaw,pitch,target:[-.07,0,.54],span:1.9,floor:0});rig.render();
+ if(playing)frame=requestAnimationFrame(draw)
+}
+$('play').onclick=()=>{playing=!playing;draw()};
+$('reset').onclick=()=>{cancelWatch();playing=false;phase=.45;yaw=-64;pitch=16;$('angle').value=37;$('rod').value=.62;draw()};
+$('angle').oninput=$('rod').oninput=()=>{cancelWatch();draw()};
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw-=e.movementX*.5;pitch=Math.max(2,Math.min(84,pitch+e.movementY*.41));draw()}};
+canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){yaw+=e.key==='ArrowLeft'?-6:6;draw()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){playing=false;draw()}});
+new ResizeObserver(()=>draw()).observe(canvas);draw()
+</script></body></html>
